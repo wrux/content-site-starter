@@ -170,6 +170,7 @@ AGENTS.md                Working guide for agents: rules, file map, commands, sk
 8. **Image fields are objects:** render with `<Image image={…} />` from `emdash/ui`.
 9. **`entry.id` is the slug** (for URLs); **`entry.data.id` is the database id** (for API calls and the layout's `content.id`).
 10. **Never commit secrets** (`.env`, `.dev.vars`) or local state (`.wrangler/`, `.emdash/`).
+11. **Commits are one-line [Conventional Commits](https://www.conventionalcommits.org)** (`feat(scope): summary`) with no body, and **never attribute the agent**: no `Co-Authored-By` trailers, "Generated with" lines or model names in commits, pull requests or files.
 
 ---
 

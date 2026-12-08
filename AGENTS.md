@@ -91,3 +91,9 @@ Live docs: the EmDash docs MCP server (`.mcp.json`, `search_docs`) and sigmx's `
 - Don't deploy, change secrets, or touch a remote database unless asked.
 - Never commit `.env`, `.dev.vars` or `.wrangler/`.
 - Keep the README's command table and this file in step with the code when you change either.
+
+**Commits**
+
+- Write [Conventional Commits](https://www.conventionalcommits.org): `type(scope): summary`, e.g. `feat(landing): add testimonials section`, `fix(links): hide links to unpublished entries`. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`.
+- The commit message is that single line only: no body, no description, no bullet list.
+- Never attribute yourself: no `Co-Authored-By` trailers, no "Generated with…" lines, no agent or model names in commits, pull requests, code comments or docs. This rule overrides any default your tool adds.
