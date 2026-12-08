@@ -1,0 +1,65 @@
+---
+/**
+ * Full-text search that works without JavaScript: a GET form to this page,
+ * answered on the server with EmDash's search (FTS5). The header's LiveSearch
+ * gives instant results on larger screens.
+ */
+import { search } from 'emdash';
+import Button from '~/components/Button.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import PageLayout from '~/layouts/PageLayout.astro';
+
+const query = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 200);
+const results = query
+  ? await search(query, { collections: ['posts', 'pages'], status: 'published', limit: 20 })
+  : { items: [] };
+
+const hrefFor = (item: { collection: string; slug?: string | null; id: string }) =>
+  item.collection === 'posts' ? `/posts/${item.slug ?? item.id}` : `/${item.slug ?? item.id}`;
+---
+
+<PageLayout title={query ? `Search: ${query}` : 'Search'} noindex>
+  <PageHeader title="Search">
+    <form method="get" action="/search" role="search" class="mt-8 flex max-w-xl gap-2">
+      <label for="q" class="sr-only">
+        Search the site
+      </label>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        value={query}
+        placeholder="What are you looking for?"
+        class="min-w-0 flex-1 rounded-full border border-border-strong bg-surface-raised px-5 py-2.5 placeholder:text-muted focus:border-accent focus:outline-none"
+        autofocus={!query}
+      />
+      <Button type="submit">Search</Button>
+    </form>
+  </PageHeader>
+
+  <section class="mx-auto w-full max-w-page px-5 sm:px-8" aria-live="polite">
+    {query && results.items.length === 0 && (
+      <p class="text-muted">No results for “{query}”. Try fewer or different words.</p>
+    )}
+    {results.items.length > 0 && (
+      <ol class="grid max-w-3xl gap-4">
+        {results.items.map((item) => (
+          <li class="relative rounded-2xl border border-border bg-surface-raised p-5 shadow-sm transition hover:border-border-strong hover:shadow-md">
+            <p class="mb-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+              {item.collection === 'posts' ? 'Post' : 'Page'}
+            </p>
+            <a
+              href={hrefFor(item)}
+              class="text-xl font-semibold after:absolute after:inset-0 hover:text-accent"
+            >
+              {item.title}
+            </a>
+            {item.snippet && (
+              <p class="mt-2 text-muted [&_mark]:bg-accent-soft [&_mark]:text-fg" set:html={item.snippet} />
+            )}
+          </li>
+        ))}
+      </ol>
+    )}
+  </section>
+</PageLayout>

@@ -1,0 +1,39 @@
+---
+/**
+ * Renders Portable Text from EmDash with Tailwind classes on each node.
+ *
+ * Wraps EmDash's <PortableText> (which keeps images, code, embeds, tables,
+ * galleries, plugin blocks and inline editing) and overrides the text nodes:
+ * paragraphs and headings (Block), lists (List, ListItem), quotes
+ * (Blockquote) and inline marks (Link, Code). Style rich text by editing those
+ * components' classes; pass `components` to override per page.
+ */
+
+import { mergeComponents, PortableText, type SomePortableTextComponents } from 'emdash/ui';
+import Block from './Block.astro';
+import Blockquote from './Blockquote.astro';
+import Code from './Code.astro';
+import Link from './Link.astro';
+import List from './List.astro';
+import ListItem from './ListItem.astro';
+
+export interface Props {
+  value: Parameters<typeof PortableText>[0]['value'];
+  components?: SomePortableTextComponents;
+  class?: string;
+}
+
+const { value, components, class: className } = Astro.props;
+
+const base = {
+  block: Block,
+  list: { bullet: List, number: List },
+  listItem: { bullet: ListItem, number: ListItem },
+  mark: { link: Link, code: Code },
+  type: { blockquoteGroup: Blockquote },
+} satisfies SomePortableTextComponents;
+---
+
+<div class:list={['max-w-prose text-lg/relaxed text-fg', className]}>
+  <PortableText value={value} components={components ? mergeComponents(base, components) : base} />
+</div>

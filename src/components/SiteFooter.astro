@@ -1,0 +1,30 @@
+---
+import { getSite } from '~/lib/site';
+
+const site = await getSite(Astro);
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-section border-t border-border bg-surface">
+  <div class="mx-auto grid w-full max-w-page gap-10 px-5 py-12 sm:grid-cols-[2fr_1fr] sm:px-8">
+    <div class="grid content-start gap-3">
+      <p class="font-display text-xl font-semibold">{site.title}</p>
+      <p class="max-w-sm text-muted">{site.tagline}</p>
+    </div>
+    <nav aria-label="Footer" class="grid content-start gap-2 text-sm">
+      {site.menu.map((item) => (
+        <a href={item.url} class="text-muted transition-colors hover:text-fg">
+          {item.label}
+        </a>
+      ))}
+      <a href="/rss.xml" class="text-muted transition-colors hover:text-fg">
+        RSS feed
+      </a>
+    </nav>
+  </div>
+  <div class="mx-auto w-full max-w-page border-t border-border px-5 py-6 text-sm text-muted sm:px-8">
+    <p>
+      © {year} {site.title}
+    </p>
+  </div>
+</footer>

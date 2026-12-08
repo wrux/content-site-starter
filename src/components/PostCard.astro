@@ -1,0 +1,57 @@
+---
+/**
+ * A post in a list. The whole card is one link (the title's ::after covers the
+ * card), so it's a single tab stop with a clear accessible name.
+ */
+import type { ContentEntry } from 'emdash';
+import { Image } from 'emdash/ui';
+import { formatDate } from '~/lib/format';
+import type { Post } from '../../emdash-env';
+
+export interface Props {
+  post: ContentEntry<Post>;
+  /** Heading level inside the list. */
+  as?: 'h2' | 'h3';
+  /** Load the image eagerly (the first cards on a page). */
+  priority?: boolean;
+}
+
+const { post, as: Heading = 'h2', priority = false } = Astro.props;
+const { title, excerpt, featured_image: image, publishedAt } = post.data;
+---
+
+<article class="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-sm transition hover:border-border-strong hover:shadow-md">
+  {image && (
+    <div class="aspect-[16/10] overflow-hidden bg-surface" {...post.edit.featured_image}>
+      <Image
+        image={image}
+        alt=""
+        width={640}
+        height={400}
+        sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 100vw"
+        class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        loading={priority ? 'eager' : 'lazy'}
+      />
+    </div>
+  )}
+  <div class="flex flex-1 flex-col gap-3 p-6">
+    {publishedAt && (
+      <time
+        class="text-xs font-semibold tracking-[0.12em] text-muted uppercase"
+        datetime={publishedAt.toISOString()}
+      >
+        {formatDate(publishedAt)}
+      </time>
+    )}
+    <Heading class="font-display text-2xl font-semibold tracking-tight text-balance" {...post.edit.title}>
+      <a href={`/posts/${post.id}`} class="after:absolute after:inset-0 group-hover:text-accent">
+        {title}
+      </a>
+    </Heading>
+    {excerpt && (
+      <p class="line-clamp-3 text-muted" {...post.edit.excerpt}>
+        {excerpt}
+      </p>
+    )}
+  </div>
+</article>

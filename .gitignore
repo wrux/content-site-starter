@@ -1,0 +1,27 @@
+# build output and generated types
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# secrets (EMDASH_ENCRYPTION_KEY lives in .env; `npm run setup` writes it)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# EmDash and Cloudflare local state
+.emdash/
+.wrangler/
+data.db
+data.db-*
+uploads/
+
+# editors and OS
+.DS_Store
+.idea/

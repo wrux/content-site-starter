@@ -1,0 +1,10 @@
+---
+import type { ListItem, Props as ComponentProps } from 'astro-portabletext/types';
+
+type Props = ComponentProps<ListItem>;
+const { node: _node, index: _index, isInline: _isInline, ...attrs } = Astro.props;
+---
+
+<li class="pl-1 text-pretty" {...attrs}>
+  <slot />
+</li>

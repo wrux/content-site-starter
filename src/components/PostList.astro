@@ -1,0 +1,48 @@
+---
+/** A grid of post cards with cursor pagination and an empty state. */
+import type { ContentEntry } from 'emdash';
+import type { Post } from '../../emdash-env';
+import Button from './Button.astro';
+import PostCard from './PostCard.astro';
+
+export interface Props {
+  posts: ContentEntry<Post>[];
+  /** `nextCursor` from getEmDashCollection, for the "Older posts" link. */
+  nextCursor?: string;
+  /** Whether this is a later page (shows "Newest posts"). */
+  paged?: boolean;
+  emptyMessage?: string;
+}
+
+const { posts, nextCursor, paged = false, emptyMessage = 'Nothing here yet.' } = Astro.props;
+const base = Astro.url.pathname;
+---
+
+{posts.length === 0 ? (
+  <p class="rounded-2xl border border-dashed border-border-strong p-10 text-center text-muted">
+    {emptyMessage}
+  </p>
+) : (
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {posts.map((post, index) => (
+      <PostCard post={post} priority={!paged && index < 3} />
+    ))}
+  </div>
+)}
+
+{(paged || nextCursor) && (
+  <nav aria-label="Pagination" class="mt-12 flex justify-between gap-4">
+    {paged ? (
+      <Button href={base} variant="secondary">
+        ← Newest posts
+      </Button>
+    ) : (
+      <span />
+    )}
+    {nextCursor && (
+      <Button href={`${base}?cursor=${encodeURIComponent(nextCursor)}`} variant="secondary">
+        Older posts →
+      </Button>
+    )}
+  </nav>
+)}

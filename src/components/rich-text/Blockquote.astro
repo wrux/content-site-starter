@@ -1,0 +1,17 @@
+---
+/** A run of consecutive blockquote blocks, grouped by EmDash into one quote. */
+import { PortableText } from 'astro-portabletext';
+import Code from './Code.astro';
+import Link from './Link.astro';
+
+type Props = { node: { blocks?: Record<string, unknown>[] } };
+const { node } = Astro.props as Props;
+// Each quoted block renders as a plain paragraph inside the one <blockquote>.
+const paragraphs = (node?.blocks ?? []).map((block) => ({ ...block, style: 'normal' })) as Parameters<
+  typeof PortableText
+>[0]['value'];
+---
+
+<blockquote class="my-8 grid gap-3 border-l-4 border-accent pl-6 font-display text-xl/snug italic">
+  <PortableText value={paragraphs} components={{ mark: { link: Link, code: Code } }} />
+</blockquote>

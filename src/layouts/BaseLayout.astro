@@ -1,0 +1,89 @@
+---
+/**
+ * The document shell: <head> metadata, fonts, theme, and EmDash's page hooks.
+ *
+ * EmDashHead writes the SEO tags (title-aware meta, Open Graph, Twitter, canonical,
+ * JSON-LD) from the page context below, and overlays whatever an editor set in
+ * an entry's SEO panel. Plugins add their own head and body fragments through it.
+ * Pages pass `content` when they render a CMS entry.
+ */
+import { Font } from 'astro:assets';
+import { createPublicPageContext } from 'emdash/page';
+import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from 'emdash/ui';
+import { clip } from '~/lib/format';
+import { getSite, SITE_DEFAULTS } from '~/lib/site';
+
+import '~/styles/app.css';
+
+export interface Props {
+  /** The page's own title; the site name is appended unless it's already there. */
+  title?: string;
+  description?: string | null;
+  /** Absolute URL of the share image. */
+  image?: string | null;
+  canonical?: string | null;
+  /** The CMS entry this page renders, so its SEO panel and plugins apply. */
+  content?: { collection: string; id: string; slug?: string | null };
+  pageType?: 'website' | 'article';
+  articleMeta?: { publishedTime?: string | null; modifiedTime?: string | null; author?: string | null };
+  breadcrumbs?: { name: string; url: string }[];
+  noindex?: boolean;
+}
+
+const { title, description, image, canonical, content, pageType, articleMeta, breadcrumbs, noindex } =
+  Astro.props;
+const site = await getSite(Astro);
+
+const fullTitle = !title || title === site.title ? site.title : `${title} · ${site.title}`;
+
+const page = createPublicPageContext({
+  Astro,
+  kind: content ? 'content' : 'custom',
+  pageType: pageType ?? (content ? 'article' : 'website'),
+  title: fullTitle,
+  pageTitle: title ?? site.title,
+  description: clip(description || site.tagline),
+  canonical: canonical ?? new URL(Astro.url.pathname, Astro.site ?? Astro.url).href,
+  image,
+  content,
+  articleMeta,
+  breadcrumbs,
+  siteName: site.title,
+  siteUrl: Astro.site?.origin,
+  ...(noindex && { seo: { robots: 'noindex, follow' } }),
+});
+---
+
+<!doctype html>
+<html lang={SITE_DEFAULTS.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <!-- Before first paint: apply the saved theme, or the OS preference. -->
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('theme');
+        document.documentElement.dataset.theme =
+          saved === 'light' || saved === 'dark'
+            ? saved
+            : matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+      } catch {}
+    </script>
+    <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141519" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
+    <Font cssVariable="--font-inter" preload={[{ weight: '400 700', style: 'normal' }]} />
+    <Font cssVariable="--font-fraunces" />
+    <EmDashHead page={page} />
+  </head>
+  <body class="flex min-h-svh flex-col">
+    <EmDashBodyStart page={page} />
+    <slot />
+    <EmDashBodyEnd page={page} />
+  </body>
+</html>

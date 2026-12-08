@@ -1,0 +1,46 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // `npm run setup -- --name <name>` renames the Worker, database and bucket.
+  "name": "content-site-starter",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // EmDash content database. The first `npm run deploy` creates it and
+  // prints its database_id: add it here so later deploys reuse it.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "content-site-starter",
+    },
+  ],
+  // EmDash media library. R2 must be enabled on the account first.
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "content-site-starter-media",
+    },
+  ],
+  // Astro sessions (EmDash admin sign-in). The first deploy creates the
+  // namespace; add the printed id here.
+  "kv_namespaces": [{ "binding": "SESSION" }],
+  // Resizes and re-encodes images for <Image> in production.
+  "images": {
+    "binding": "IMAGES",
+  },
+  // Co-editing rooms, one Durable Object per entry being edited.
+  "durable_objects": {
+    "bindings": [{ "name": "EMDASH_ROOMS", "class_name": "EmDashRoom" }],
+  },
+  "exports": {
+    "EmDashRoom": { "type": "durable-object", "storage": "sqlite" },
+  },
+  // Sandboxed plugins need Worker Loader (Workers Paid). Uncomment to enable:
+  // "worker_loaders": [{ "binding": "LOADER" }],
+  // Scheduled publishing and EmDash maintenance.
+  "triggers": {
+    "crons": ["* * * * *"],
+  },
+  "observability": {
+    "enabled": true,
+  },
+}

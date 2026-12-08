@@ -1,0 +1,150 @@
+---
+import { decodeSlug, getEmDashCollection, getEmDashEntry, getSeoMeta } from 'emdash';
+import { Image } from 'emdash/ui';
+import Button from '~/components/Button.astro';
+import PostCard from '~/components/PostCard.astro';
+import RichText from '~/components/rich-text/RichText.astro';
+import PageLayout from '~/layouts/PageLayout.astro';
+import { formatDate, readingTime } from '~/lib/format';
+import { getSite } from '~/lib/site';
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite('/404');
+
+const { entry: post, error, cacheHint } = await getEmDashEntry('posts', slug);
+if (error) throw error;
+if (!post) return Astro.rewrite('/404');
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const site = await getSite(Astro);
+const origin = Astro.site?.origin ?? Astro.url.origin;
+// Title, description, image and canonical, with the entry's SEO panel winning.
+const seo = getSeoMeta(post, { siteTitle: site.title, siteUrl: origin, path: `/posts/${post.id}` });
+
+const { title, excerpt, content, featured_image: image, publishedAt, updatedAt } = post.data;
+const categories = post.data.terms?.category ?? [];
+const tags = post.data.terms?.tag ?? [];
+const author = post.data.byline?.displayName;
+const minutes = readingTime(content);
+
+// A few more posts to read next.
+const { entries: recent } = await getEmDashCollection('posts', {
+  orderBy: { published_at: 'desc' },
+  limit: 4,
+});
+const more = recent.filter((p) => p.data.id !== post.data.id).slice(0, 3);
+---
+
+<PageLayout
+  title={title}
+  description={seo.description ?? excerpt}
+  image={seo.ogImage}
+  canonical={seo.canonical}
+  content={{ collection: 'posts', id: post.data.id, slug }}
+  pageType="article"
+  articleMeta={{
+    publishedTime: publishedAt?.toISOString(),
+    modifiedTime: updatedAt?.toISOString(),
+    author,
+  }}
+  breadcrumbs={[
+    { name: 'Posts', url: `${origin}/posts` },
+    { name: title, url: `${origin}/posts/${post.id}` },
+  ]}
+>
+  <article>
+    <header class="mx-auto w-full max-w-page px-5 sm:px-8 pt-12 pb-10 sm:pt-20">
+      <div class="mx-auto max-w-prose">
+        <p class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+          {publishedAt && <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt)}</time>}
+          <span aria-hidden="true">·</span>
+          <span>{minutes} min read</span>
+          {author && <span aria-hidden="true">·</span>}
+          {author && <span>{author}</span>}
+        </p>
+        <h1
+          class="font-display text-4xl font-semibold tracking-tight text-balance sm:text-5xl"
+          {...post.edit.title}
+        >
+          {title}
+        </h1>
+        {excerpt && (
+          <p class="mt-5 text-xl text-muted" {...post.edit.excerpt}>
+            {excerpt}
+          </p>
+        )}
+        {categories.length > 0 && (
+          <div class="mt-6 flex flex-wrap gap-2">
+            {categories.map((c) => (
+              <a
+                href={`/category/${c.slug}`}
+                class="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold hover:text-accent"
+              >
+                {c.label}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </header>
+
+    {image && (
+      <figure class="mx-auto w-full max-w-page px-5 sm:px-8 mb-12" {...post.edit.featured_image}>
+        <Image
+          image={image}
+          alt={image.alt ?? ''}
+          width={1200}
+          height={675}
+          sizes="(min-width: 72rem) 67rem, 100vw"
+          class="mx-auto aspect-video w-full rounded-xl object-cover"
+          loading="eager"
+          fetchpriority="high"
+        />
+        {image.caption && (
+          <figcaption class="mt-3 text-center text-sm text-muted">{image.caption}</figcaption>
+        )}
+      </figure>
+    )}
+
+    <div class="mx-auto w-full max-w-page px-5 sm:px-8">
+      <div {...post.edit.content}>
+        <RichText value={content} class="mx-auto" />
+      </div>
+
+      <footer class="mx-auto mt-12 flex max-w-prose flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
+        <div class="flex flex-wrap gap-2">
+          {tags.map((t) => (
+            <a
+              href={`/tag/${t.slug}`}
+              class="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold hover:text-accent"
+            >
+              #{t.label}
+            </a>
+          ))}
+        </div>
+        <!-- sigmx: copy the page address, then confirm for a moment. -->
+        <Button
+          variant="secondary"
+          data-signals="{ _copied: false }"
+          data-on:click="@clipboard(location.href).then(() => { $_copied = true; setTimeout(() => ($_copied = false), 1600) })"
+          data-text="$_copied ? 'Link copied' : 'Copy link'"
+        >
+          Copy link
+        </Button>
+      </footer>
+    </div>
+  </article>
+
+  {more.length > 0 && (
+    <section class="mx-auto w-full max-w-page px-5 sm:px-8 mt-section" aria-labelledby="more-title">
+      <h2 id="more-title" class="mb-8 font-display text-3xl font-semibold tracking-tight">
+        Keep reading
+      </h2>
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {more.map((p) => (
+          <PostCard post={p} as="h3" />
+        ))}
+      </div>
+    </section>
+  )}
+</PageLayout>

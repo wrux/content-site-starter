@@ -1,0 +1,107 @@
+---
+/**
+ * Sticky header: site name or logo, the `primary` menu (admin → Menus), search
+ * and the theme toggle. On small screens the menu folds into a panel.
+ *
+ * Interactivity is sigmx attributes (no page scripts):
+ * - `_menuOpen` toggles the mobile panel; Escape or a link click closes it.
+ * - `_scrolled` adds a border and shadow once the page scrolls.
+ * Signals starting with `_` stay in the browser (never sent to the server).
+ */
+import LiveSearch from 'emdash/ui/search';
+import { getSite } from '~/lib/site';
+import ThemeToggle from './ThemeToggle.astro';
+
+const site = await getSite(Astro);
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (url: string) => url === path || (url !== '/' && path.startsWith(`${url}/`));
+---
+
+<header
+  class="sticky top-0 z-50 border-b border-transparent bg-bg/85 backdrop-blur-md transition-[border-color,box-shadow] duration-200 [&.is-scrolled]:border-border [&.is-scrolled]:shadow-sm"
+  data-signals="{ _menuOpen: false, _scrolled: false }"
+  data-init="$_scrolled = scrollY > 4"
+  data-on:scroll__window__passive="$_scrolled = scrollY > 4"
+  data-on:keydown__window="evt.key === 'Escape' && ($_menuOpen = false)"
+  data-class:is-scrolled="$_scrolled"
+>
+  <div class="mx-auto flex h-16 w-full max-w-page items-center gap-4 px-5 sm:px-8">
+    <a href="/" class="mr-auto flex items-center gap-2 font-display text-xl font-semibold tracking-tight">
+      {site.logo ? (
+        <img src={site.logo.url} alt={site.logo.alt || site.title} class="h-8 w-auto" />
+      ) : (
+        site.title
+      )}
+    </a>
+
+    <nav aria-label="Main" class="hidden items-center gap-1 md:flex">
+      {site.menu.map((item) => (
+        <a
+          href={item.url}
+          class="rounded-full px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-fg aria-[current=page]:text-fg"
+          aria-current={isCurrent(item.url) ? 'page' : undefined}
+          target={item.target}
+          rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="hidden text-sm md:block">
+      <LiveSearch
+        placeholder="Search…"
+        collections={['posts', 'pages']}
+        searchPage="/search"
+        expandOnFocus={{ collapsed: '10rem', expanded: '16rem' }}
+      />
+    </div>
+
+    <ThemeToggle />
+
+    <button
+      type="button"
+      class="inline-flex size-10 items-center justify-center rounded-full text-fg hover:bg-surface md:hidden"
+      aria-controls="mobile-menu"
+      aria-expanded="false"
+      aria-label="Menu"
+      data-on:click="$_menuOpen = !$_menuOpen"
+      data-attr:aria-expanded="$_menuOpen ? 'true' : 'false'"
+    >
+      <svg
+        class="size-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 7h16M4 12h16M4 17h16"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div
+    id="mobile-menu"
+    class="border-t border-border bg-bg md:hidden"
+    hidden
+    data-attr:hidden="!$_menuOpen"
+    data-on:click="evt.target.closest('a') && ($_menuOpen = false)"
+  >
+    <nav aria-label="Main" class="mx-auto grid w-full max-w-page gap-1 px-5 py-4 sm:px-8">
+      {site.menu.map((item) => (
+        <a
+          href={item.url}
+          class="rounded-md px-3 py-3 text-lg font-medium hover:bg-surface aria-[current=page]:text-accent"
+          aria-current={isCurrent(item.url) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+      <a href="/search" class="rounded-md px-3 py-3 text-lg font-medium hover:bg-surface">
+        Search
+      </a>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,104 @@
+/*
+ * Tailwind setup and the theme. Everything else is utility classes on elements.
+ *
+ * Colours are CSS variables mapped to semantic utilities (bg-bg, bg-surface,
+ * text-fg, text-muted, border-border, text-accent…), so dark mode swaps the
+ * variables and markup needs no `dark:` variants. Change --hue-accent to
+ * re-tint links, buttons and focus rings.
+ */
+@import 'tailwindcss';
+
+/* `dark:` follows <html data-theme>, set before paint by BaseLayout. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  --hue-neutral: 260;
+  --hue-accent: 265;
+
+  --bg: oklch(0.99 0.003 var(--hue-neutral));
+  --surface: oklch(0.97 0.005 var(--hue-neutral));
+  --surface-raised: oklch(1 0 0);
+  --fg: oklch(0.22 0.02 var(--hue-neutral));
+  --muted: oklch(0.47 0.02 var(--hue-neutral));
+  --border: oklch(0.9 0.008 var(--hue-neutral));
+  --border-strong: oklch(0.8 0.012 var(--hue-neutral));
+  --accent: oklch(0.52 0.2 var(--hue-accent));
+  --accent-hover: oklch(0.45 0.2 var(--hue-accent));
+  --accent-soft: oklch(0.95 0.03 var(--hue-accent));
+  --accent-fg: oklch(0.99 0 0);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: oklch(0.17 0.01 var(--hue-neutral));
+  --surface: oklch(0.21 0.012 var(--hue-neutral));
+  --surface-raised: oklch(0.25 0.014 var(--hue-neutral));
+  --fg: oklch(0.94 0.008 var(--hue-neutral));
+  --muted: oklch(0.72 0.015 var(--hue-neutral));
+  --border: oklch(0.3 0.014 var(--hue-neutral));
+  --border-strong: oklch(0.4 0.016 var(--hue-neutral));
+  --accent: oklch(0.74 0.14 var(--hue-accent));
+  --accent-hover: oklch(0.82 0.12 var(--hue-accent));
+  --accent-soft: oklch(0.28 0.06 var(--hue-accent));
+  --accent-fg: oklch(0.17 0.02 var(--hue-accent));
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+
+  /* Loaded by Astro's font API (astro.config.mjs → fonts). */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+@theme {
+  /* max-w-page: the page container; max-w-prose: the reading measure. */
+  --container-page: 72rem;
+  --container-prose: 42rem;
+  /* mt-section, py-section: space between page sections. */
+  --spacing-section: clamp(4rem, 3rem + 4vw, 7rem);
+}
+
+@layer base {
+  html {
+    @apply bg-bg font-sans text-fg antialiased;
+    scrollbar-gutter: stable;
+    scroll-padding-top: 5rem;
+    accent-color: var(--accent);
+  }
+
+  ::selection {
+    @apply bg-accent-soft;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-3 outline-accent;
+  }
+}
+
+/* Cross-document view transitions: a soft fade between pages, no JS router. */
+@view-transition {
+  navigation: auto;
+}
+
+/* EmDash's <LiveSearch> brings its own markup; theme it through its variables. */
+.emdash-live-search {
+  --emdash-search-bg: var(--surface-raised);
+  --emdash-search-text: var(--fg);
+  --emdash-search-muted: var(--muted);
+  --emdash-search-border: var(--border);
+  --emdash-search-border-focus: var(--accent);
+  --emdash-search-hover: var(--surface);
+  --emdash-search-highlight: var(--accent);
+}

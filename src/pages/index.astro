@@ -1,0 +1,41 @@
+---
+import { getEmDashCollection } from 'emdash';
+import Button from '~/components/Button.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import PostList from '~/components/PostList.astro';
+import PageLayout from '~/layouts/PageLayout.astro';
+import { getSite } from '~/lib/site';
+
+const site = await getSite(Astro);
+const { entries: posts, cacheHint } = await getEmDashCollection('posts', {
+  orderBy: { published_at: 'desc' },
+  limit: 6,
+});
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+---
+
+<PageLayout description={site.tagline} breadcrumbs={[]}>
+  <PageHeader eyebrow="Welcome" title={site.title} intro={site.tagline}>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <Button href="/posts">Read the latest</Button>
+      <Button href="/about" variant="secondary">
+        About
+      </Button>
+    </div>
+  </PageHeader>
+
+  <section class="mx-auto w-full max-w-page px-5 sm:px-8" aria-labelledby="latest-title">
+    <div class="mb-8 flex items-end justify-between gap-4">
+      <h2 id="latest-title" class="font-display text-3xl font-semibold tracking-tight">
+        Latest posts
+      </h2>
+      <a href="/posts" class="text-sm font-semibold text-accent hover:underline">
+        All posts →
+      </a>
+    </div>
+    <PostList
+      posts={posts}
+      emptyMessage="No posts yet. Write the first one in the admin at /_emdash/admin."
+    />
+  </section>
+</PageLayout>

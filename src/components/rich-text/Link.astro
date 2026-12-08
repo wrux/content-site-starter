@@ -1,0 +1,23 @@
+---
+/** Link mark. Only http(s), mailto, tel, relative and #anchor URLs are rendered as links. */
+type Props = { node: { markDef?: { href?: string; blank?: boolean; title?: string } } };
+const { node } = Astro.props as Props;
+
+const raw = (node?.markDef?.href ?? '').trim();
+const safe = /^(https?:|mailto:|tel:|\/|#|\.)/i.test(raw) ? raw : undefined;
+const blank = Boolean(node?.markDef?.blank) && !raw.startsWith('#');
+---
+
+{safe ? (
+  <a
+    href={safe}
+    title={node?.markDef?.title || undefined}
+    target={blank ? '_blank' : undefined}
+    rel={blank ? 'noopener noreferrer' : undefined}
+    class="text-accent underline decoration-accent/40 underline-offset-[0.2em] transition-colors hover:decoration-current"
+  >
+    <slot />
+  </a>
+) : (
+  <slot />
+)}

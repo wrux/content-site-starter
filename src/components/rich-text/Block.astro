@@ -1,0 +1,35 @@
+---
+/** Paragraphs and headings. `first:mt-0` keeps the first block flush with the container. */
+import type { BlockProps } from 'astro-portabletext/types';
+
+type Props = Omit<BlockProps, 'node'> & { node: BlockProps['node'] & { textAlign?: string } };
+const { node, index: _index, isInline: _isInline, ...attrs } = Astro.props as Props;
+
+const align = { center: 'text-center', right: 'text-right', justify: 'text-justify' }[node.textAlign ?? ''];
+const heading = 'font-display font-semibold tracking-tight text-balance scroll-mt-24 first:mt-0';
+---
+
+{node.style === 'h1' || node.style === 'h2' ? (
+  <h2 class:list={[heading, 'mt-12 mb-4 text-3xl', align]} {...attrs}>
+    <slot />
+  </h2>
+) : node.style === 'h3' ? (
+  <h3 class:list={[heading, 'mt-10 mb-3 text-2xl', align]} {...attrs}>
+    <slot />
+  </h3>
+) : node.style === 'h4' || node.style === 'h5' || node.style === 'h6' ? (
+  <h4 class:list={[heading, 'mt-8 mb-2 text-xl', align]} {...attrs}>
+    <slot />
+  </h4>
+) : node.style === 'blockquote' ? (
+  <blockquote
+    class:list={['my-8 border-l-4 border-accent pl-6 font-display text-xl italic', align]}
+    {...attrs}
+  >
+    <slot />
+  </blockquote>
+) : (
+  <p class:list={['mt-5 text-pretty first:mt-0', align]} {...attrs}>
+    <slot />
+  </p>
+)}

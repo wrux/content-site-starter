@@ -1,0 +1,33 @@
+---
+/**
+ * A link styled as a button when `href` is set, otherwise a <button>.
+ * Extra attributes (data-*, aria-*, type…) pass through.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = Omit<HTMLAttributes<'a'> & HTMLAttributes<'button'>, 'class'> & {
+  href?: string;
+  variant?: 'primary' | 'secondary';
+  class?: string;
+};
+
+const { href, variant = 'primary', class: className, ...attrs } = Astro.props;
+
+const classes = [
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-sm leading-none font-semibold transition active:translate-y-px',
+  variant === 'primary'
+    ? 'bg-accent text-accent-fg hover:bg-accent-hover'
+    : 'text-fg ring-1 ring-border-strong ring-inset hover:bg-surface',
+  className,
+];
+---
+
+{href ? (
+  <a href={href} class:list={classes} {...attrs}>
+    <slot />
+  </a>
+) : (
+  <button type="button" class:list={classes} {...attrs}>
+    <slot />
+  </button>
+)}

@@ -1,0 +1,21 @@
+---
+import type { List, Props as ComponentProps } from 'astro-portabletext/types';
+
+type Props = ComponentProps<List & { start?: unknown }>;
+const { node, index: _index, isInline: _isInline, ...attrs } = Astro.props;
+
+const ordered = node.listItem === 'number';
+const start = Number(node.start);
+const Tag = ordered ? 'ol' : 'ul';
+---
+
+<Tag
+  class:list={[
+    'mt-5 grid gap-2 pl-6 marker:text-muted first:mt-0 [&_&]:mt-2',
+    ordered ? 'list-decimal' : 'list-disc',
+  ]}
+  start={ordered && Number.isInteger(start) && start > 1 ? start : undefined}
+  {...attrs}
+>
+  <slot />
+</Tag>

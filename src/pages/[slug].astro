@@ -1,0 +1,35 @@
+---
+/** Pages from the `pages` collection, at /<slug> (e.g. /about). */
+import { decodeSlug, getEmDashEntry, getSeoMeta } from 'emdash';
+import PageHeader from '~/components/PageHeader.astro';
+import RichText from '~/components/rich-text/RichText.astro';
+import PageLayout from '~/layouts/PageLayout.astro';
+import { getSite } from '~/lib/site';
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite('/404');
+
+const { entry: page, error, cacheHint } = await getEmDashEntry('pages', slug);
+if (error) throw error;
+if (!page) return Astro.rewrite('/404');
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const site = await getSite(Astro);
+const origin = Astro.site?.origin ?? Astro.url.origin;
+const seo = getSeoMeta(page, { siteTitle: site.title, siteUrl: origin, path: `/${page.id}` });
+---
+
+<PageLayout
+  title={page.data.title}
+  description={seo.description}
+  image={seo.ogImage}
+  canonical={seo.canonical}
+  content={{ collection: 'pages', id: page.data.id, slug }}
+  pageType="website"
+  breadcrumbs={[{ name: page.data.title, url: `${origin}/${page.id}` }]}
+>
+  <PageHeader title={page.data.title} titleAttrs={page.edit.title} />
+  <div class="mx-auto w-full max-w-page px-5 sm:px-8" {...page.edit.content}>
+    <RichText value={page.data.content} />
+  </div>
+</PageLayout>

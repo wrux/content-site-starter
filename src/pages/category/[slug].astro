@@ -1,0 +1,42 @@
+---
+import { decodeSlug, getEmDashCollection, getTaxonomyTermsWithCacheHint } from 'emdash';
+import PageHeader from '~/components/PageHeader.astro';
+import PostList from '~/components/PostList.astro';
+import PageLayout from '~/layouts/PageLayout.astro';
+
+// Taxonomy names match the seed's "name" exactly: "category", not "categories".
+const TAXONOMY = 'category';
+
+const slug = decodeSlug(Astro.params.slug);
+const terms = await getTaxonomyTermsWithCacheHint(TAXONOMY);
+const term = slug ? terms.data.find((t) => t.slug === slug) : undefined;
+if (!term) return Astro.rewrite('/404');
+
+const cursor = Astro.url.searchParams.get('cursor') || undefined;
+const {
+  entries: posts,
+  nextCursor,
+  cacheHint,
+} = await getEmDashCollection('posts', {
+  where: { [TAXONOMY]: term.slug },
+  orderBy: { published_at: 'desc' },
+  limit: 12,
+  cursor,
+});
+if (Astro.cache?.enabled) {
+  Astro.cache.set(terms.cacheHint);
+  Astro.cache.set(cacheHint);
+}
+---
+
+<PageLayout title={term.label} description={`Posts filed under ${term.label}.`} noindex={Boolean(cursor)}>
+  <PageHeader eyebrow="Category" title={term.label} intro={term.description} />
+  <section class="mx-auto w-full max-w-page px-5 sm:px-8">
+    <PostList
+      posts={posts}
+      nextCursor={nextCursor}
+      paged={Boolean(cursor)}
+      emptyMessage="No posts here yet."
+    />
+  </section>
+</PageLayout>

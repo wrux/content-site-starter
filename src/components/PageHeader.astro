@@ -1,0 +1,23 @@
+---
+/** The heading block at the top of a page: optional eyebrow, title and intro. */
+export interface Props {
+  title: string;
+  eyebrow?: string;
+  intro?: string | null;
+  /** Spread from `entry.edit.title` so editors can edit the title in place. */
+  titleAttrs?: Record<string, unknown>;
+}
+
+const { title, eyebrow, intro, titleAttrs } = Astro.props;
+---
+
+<header class="mx-auto w-full max-w-page px-5 pt-12 pb-10 sm:px-8 sm:pt-20 sm:pb-14">
+  <div class="max-w-3xl">
+    {eyebrow && <p class="mb-4 text-xs font-semibold tracking-[0.12em] text-muted uppercase">{eyebrow}</p>}
+    <h1 class="font-display text-4xl font-semibold tracking-tight text-balance sm:text-5xl" {...titleAttrs}>
+      {title}
+    </h1>
+    {intro && <p class="mt-5 max-w-2xl text-lg text-pretty text-muted sm:text-xl">{intro}</p>}
+    <slot />
+  </div>
+</header>
