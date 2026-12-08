@@ -10,11 +10,14 @@ import seo from '@moorage/plugin-seo';
 import emdash from 'emdash/astro';
 
 /**
- * The public address of the site. Used for canonical URLs, sitemaps,
- * llms.txt and robots.txt. `npm run setup -- --url https://example.com`
- * rewrites it; `SITE_URL` overrides it for a one-off build.
+ * The public address of the site, for canonical URLs, sitemaps, llms.txt and
+ * robots.txt. `npm run setup -- --url https://example.com` sets DEFAULT_SITE;
+ * a `SITE_URL` environment variable at build time overrides it. While unset
+ * (e.g. a fresh deploy on *.workers.dev), pages use the address they were
+ * requested at.
  */
-const SITE = process.env.SITE_URL ?? 'https://example.com';
+const DEFAULT_SITE = undefined;
+const SITE = process.env.SITE_URL || DEFAULT_SITE;
 
 // https://astro.build/config
 export default defineConfig({

@@ -18,7 +18,16 @@ The site is one Worker (`src/worker.ts` re-exports EmDash's worker, which wraps 
 
 **Only deploy when the user asks.** Deploys and secret changes affect a live site and their Cloudflare account.
 
-## First deploy
+## Deploy to Cloudflare button
+
+The README's button (`https://deploy.workers.cloudflare.com/?url=<public repo URL>`) copies the repository to the user's GitHub/GitLab, provisions the bindings in `wrangler.jsonc` (D1, R2, KV, Durable Object), asks for the secrets listed in `.env.example` (descriptions come from `package.json → cloudflare.bindings`), and builds with Workers Builds using the `build` and `deploy` scripts. Keep these working for it:
+
+- The app stays at the repository root (Cloudflare only partly supports monorepos; `plugins/*` is fine because it's inside the root).
+- Bindings in `wrangler.jsonc` keep default names and no ids in the template.
+- Every required secret has a line in `.env.example` and a description in `package.json → cloudflare.bindings`.
+- The site URL is unset by default (`DEFAULT_SITE` in `astro.config.mjs`), so a fresh `*.workers.dev` deploy uses its own address. Set `SITE_URL` as a build variable in Workers Builds, or run `npm run setup -- --url`, once there is a real domain.
+
+## First deploy from the command line
 
 1. `npm run setup -- --name <project-name> --url https://<domain>` (renames the Worker, database and bucket; sets the site URL).
 2. `npx wrangler login`.

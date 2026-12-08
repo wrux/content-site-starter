@@ -53,5 +53,21 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^6.0.3",
     "wrangler": "^4.171.1"
+  },
+  "cloudflare": {
+    "bindings": {
+      "EMDASH_ENCRYPTION_KEY": {
+        "description": "Encrypts secrets EmDash stores in the database. Use a new random value: run `npx emdash secrets generate` (or `openssl rand -base64 32`) and paste the output. Keep it: changing it makes stored secrets unreadable."
+      },
+      "DB": {
+        "description": "D1 database for EmDash content and settings."
+      },
+      "MEDIA": {
+        "description": "R2 bucket for uploaded images and files."
+      },
+      "SESSION": {
+        "description": "KV namespace for admin sign-in sessions."
+      }
+    }
   }
 }

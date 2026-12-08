@@ -40,7 +40,7 @@ const done = [];
 // 1. Encryption key for secrets EmDash stores in the database.
 const envPath = '.env';
 const env = existsSync(file(envPath)) ? read(envPath) : '';
-if (/^EMDASH_ENCRYPTION_KEY=.+$/m.test(env)) {
+if (/^EMDASH_ENCRYPTION_KEY=[^\s#]+/m.test(env)) {
   done.push('.env already has EMDASH_ENCRYPTION_KEY; left alone');
 } else {
   const line = `EMDASH_ENCRYPTION_KEY=emdash_enc_v1_${randomBytes(32).toString('base64url')}`;
@@ -71,7 +71,7 @@ if (args.url) {
   const url = new URL(args.url).origin;
   write(
     'astro.config.mjs',
-    read('astro.config.mjs').replace(/(process\.env\.SITE_URL \?\? )'[^']*'/, `$1'${url}'`),
+    read('astro.config.mjs').replace(/^const DEFAULT_SITE = .*;$/m, `const DEFAULT_SITE = '${url}';`),
   );
   done.push(`site URL → ${url} (astro.config.mjs)`);
 }
