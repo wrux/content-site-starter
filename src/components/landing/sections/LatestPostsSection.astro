@@ -1,0 +1,33 @@
+---
+import { getEmDashCollection } from 'emdash';
+import PostCard from '~/components/PostCard.astro';
+import type { LandingPageSectionsLatestPostsBlock } from '../../../../emdash-env';
+import SectionHeading from '../SectionHeading.astro';
+
+export interface Props {
+  block: LandingPageSectionsLatestPostsBlock;
+}
+
+const { block } = Astro.props;
+const { entries: posts, cacheHint } = await getEmDashCollection('posts', {
+  orderBy: { published_at: 'desc' },
+  limit: Math.min(Math.max(block.count ?? 3, 1), 12),
+});
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+---
+
+{posts.length > 0 && (
+  <section>
+    <div class="flex items-end justify-between gap-4">
+      <SectionHeading heading={block.heading} />
+      <a href="/posts" class="mb-10 shrink-0 text-sm font-semibold text-accent hover:underline">
+        All posts →
+      </a>
+    </div>
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {posts.map((post) => (
+        <PostCard post={post} as="h3" />
+      ))}
+    </div>
+  </section>
+)}

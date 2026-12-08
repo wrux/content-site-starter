@@ -1,0 +1,19 @@
+---
+/** Heading and optional intro at the top of a landing page section. */
+export interface Props {
+  heading?: string | null;
+  intro?: string | null;
+  center?: boolean;
+}
+
+const { heading, intro, center = false } = Astro.props;
+---
+
+{(heading || intro) && (
+  <div class:list={['mb-10 max-w-2xl', center && 'mx-auto text-center']}>
+    {heading && (
+      <h2 class="font-display text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{heading}</h2>
+    )}
+    {intro && <p class="mt-4 text-lg text-pretty text-muted">{intro}</p>}
+  </div>
+)}

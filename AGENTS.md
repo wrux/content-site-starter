@@ -1,12 +1,14 @@
 # Agent guide
 
-A content website: **Astro 7** pages, **EmDash** CMS (content in D1, media in R2), **Tailwind CSS v4**, and **sigmx** for browser behaviour, deployed as one **Cloudflare Worker**. Pages are server-rendered on request; editors publish in the admin at `/_emdash/admin` and changes are live immediately.
+A content website: **Astro 7** pages, **EmDash** CMS (content in D1, media in R2), **Tailwind CSS v4**, and **sigmx** for browser behaviour, deployed as one **Cloudflare Worker**. Pages are server-rendered on request; editors work in the admin at `/_emdash/admin` or **edit in place on the site** (edit mode), and published changes are live immediately.
+
+Content model: `posts` (articles), `pages` (simple rich-text pages like /about) and `landing_pages` (a hero plus composable sections; the one with slug `home` is the homepage).
 
 ## Commands
 
 ```bash
 npm run setup        # first run: writes EMDASH_ENCRYPTION_KEY to .env; --name/--url/--title/--tagline rename the project
-npm run dev          # http://localhost:4321 (admin at /_emdash/admin)
+npm run dev          # http://localhost:4321 (admin at /admin, which redirects to /_emdash/admin)
 npm run check        # format check + astro check + build (what CI runs)
 npm run format       # Prettier, including Tailwind class sorting
 npm run types        # regenerate emdash-env.d.ts from a running site
@@ -20,38 +22,42 @@ Node 24 (`.node-version`). In dev, sign in as a local admin at `/_emdash/api/set
 
 Skills live in `.agents/skills/` (`.claude/skills` links there).
 
-| Skill                     | Use it for                                                                                             |
-| ------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `building-emdash-site`    | Querying content, Portable Text, schema/seed, menus, taxonomies, widgets. **Start here for CMS work.** |
-| `adding-content-types`    | A new collection or field, end to end (seed → types → pages → nav → SEO)                               |
-| `styling-the-site`        | Colours, fonts, dark mode, layout, components, re-skinning                                             |
-| `sigmx-interactivity`     | Menus, toggles, copy buttons, forms and server responses without `<script>`                            |
-| `seo-and-discoverability` | Titles, descriptions, OG images, JSON-LD, sitemap, RSS, llms.txt                                       |
-| `verifying-changes`       | Checking work in the build and browser before calling it done                                          |
-| `deploying-to-cloudflare` | First deploy, bindings, secrets, domains, rollbacks                                                    |
-| `emdash-cli`              | Content, schema, media and site import/export from the command line                                    |
-| `creating-plugins`        | EmDash plugins (hooks, storage, admin UI, API routes)                                                  |
+| Skill                       | Use it for                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `building-emdash-site`      | Querying content, Portable Text, schema/seed, menus, taxonomies, widgets. **Start here for CMS work.** |
+| `landing-pages-and-editing` | Landing pages and their section types; keeping everything click-to-edit in edit mode                   |
+| `adding-content-types`      | A new collection or field, end to end (seed → types → pages → nav → SEO)                               |
+| `styling-the-site`          | Colours, fonts, dark mode, layout, components, re-skinning                                             |
+| `sigmx-interactivity`       | Menus, toggles, copy buttons, forms and server responses without `<script>`                            |
+| `seo-and-discoverability`   | Titles, descriptions, OG images, JSON-LD, sitemap, RSS, llms.txt                                       |
+| `verifying-changes`         | Checking work in the build and browser before calling it done                                          |
+| `deploying-to-cloudflare`   | First deploy, bindings, secrets, domains, rollbacks                                                    |
+| `emdash-cli`                | Content, schema, media and site import/export from the command line                                    |
+| `creating-plugins`          | EmDash plugins (hooks, storage, admin UI, API routes)                                                  |
 
 Live docs: the EmDash docs MCP server (`.mcp.json`, `search_docs`) and sigmx's `https://sigmx.dev/llms-small.txt`. Prefer them over memory: both projects move fast.
 
 ## Project map
 
-| Path                                  | What it is                                                                                                                                |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `astro.config.mjs`                    | Site URL, Cloudflare adapter, EmDash (D1 + R2), sigmx, Tailwind, fonts                                                                    |
-| `wrangler.jsonc`                      | Worker name and bindings (DB, MEDIA, SESSION, IMAGES, EMDASH_ROOMS, cron)                                                                 |
-| `seed/seed.json`                      | Schema + demo content for a fresh database (collections, taxonomies, menus)                                                               |
-| `emdash-env.d.ts`                     | Generated collection types (regenerated by `npm run dev`)                                                                                 |
-| `src/layouts/BaseLayout.astro`        | `<head>`: EmDash SEO/JSON-LD, fonts, theme script, plugin hooks                                                                           |
-| `src/layouts/PageLayout.astro`        | Skip link, header, main, footer — use for every public page                                                                               |
-| `src/components/`                     | `SiteHeader`, `SiteFooter`, `ThemeToggle`, `PageHeader`, `PostCard`, `PostList`                                                           |
-| `src/lib/site.ts`                     | `getSite()`: settings + primary menu, with defaults                                                                                       |
-| `src/lib/format.ts`                   | `formatDate`, `plainText`, `readingTime`, `clip`                                                                                          |
-| `src/pages/`                          | `/`, `/posts`, `/posts/[slug]`, `/[slug]` (pages), `/category/[slug]`, `/tag/[slug]`, `/search`, `rss.xml`, `llms.txt`, `robots.txt`, 404 |
-| `src/styles/app.css`                  | Tailwind setup and theme only (colour tokens, fonts, widths); no other CSS files                                                          |
-| `src/components/rich-text/`           | `RichText` renders Portable Text; Tailwind classes live on each block, list and mark component                                            |
-| `scripts/setup.mjs`                   | First-run setup and renaming                                                                                                              |
-| `src/live.config.ts`, `src/worker.ts` | EmDash boilerplate — don't modify                                                                                                         |
+| Path                                  | What it is                                                                                                                                                    |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `astro.config.mjs`                    | Site URL, Cloudflare adapter, EmDash (D1 + R2), sigmx, Tailwind, fonts                                                                                        |
+| `wrangler.jsonc`                      | Worker name and bindings (DB, MEDIA, SESSION, IMAGES, EMDASH_ROOMS, cron)                                                                                     |
+| `seed/seed.json`                      | Schema + demo content for a fresh database (collections, taxonomies, menus)                                                                                   |
+| `emdash-env.d.ts`                     | Generated collection types (regenerated by `npm run dev`)                                                                                                     |
+| `src/layouts/BaseLayout.astro`        | `<head>`: EmDash SEO/JSON-LD, fonts, theme script, plugin hooks                                                                                               |
+| `src/layouts/PageLayout.astro`        | Skip link, header, main, footer — use for every public page                                                                                                   |
+| `src/components/`                     | `Button`, `ImagePlaceholder`, `SiteHeader`, `SiteFooter`, `ThemeToggle`, `PageHeader`, `PostCard`, `PostList`                                                 |
+| `src/components/landing/`             | `LandingPage` → `LandingHero` + `Sections` → `sections/*Section.astro` (one per block type)                                                                   |
+| `src/lib/site.ts`                     | `getSite()`: settings + primary menu, with defaults                                                                                                           |
+| `src/lib/format.ts`                   | `formatDate`, `plainText`, `readingTime`, `clip`                                                                                                              |
+| `src/pages/admin/[...path].ts`        | `/admin/*` → `/_emdash/admin/*` redirect (EmDash's admin path is fixed)                                                                                       |
+| `src/lib/edit.ts`                     | `isEditing(entry)`: true when rendering for an editor in edit mode                                                                                            |
+| `src/pages/`                          | `/`, `/posts`, `/posts/[slug]`, `/[slug]` (pages, then landing pages), `/category/[slug]`, `/tag/[slug]`, `/search`, `rss.xml`, `llms.txt`, `robots.txt`, 404 |
+| `src/styles/app.css`                  | Tailwind setup and theme only (colour tokens, fonts, widths); no other CSS files                                                                              |
+| `src/components/rich-text/`           | `RichText` renders Portable Text; Tailwind classes live on each block, list and mark component                                                                |
+| `scripts/setup.mjs`                   | First-run setup and renaming                                                                                                                                  |
+| `src/live.config.ts`, `src/worker.ts` | EmDash boilerplate — don't modify                                                                                                                             |
 
 ## Rules
 
@@ -62,7 +68,7 @@ Live docs: the EmDash docs MCP server (`.mcp.json`, `search_docs`) and sigmx's `
 - Image fields are objects: `<Image image={…} />` from `emdash/ui`, never `<img src={field}>`.
 - Taxonomy names match the seed's `name` exactly (`category`, `tag`).
 - Pass `cacheHint`s to `Astro.cache.set()` when `Astro.cache?.enabled`, as the existing pages do.
-- Spread `entry.edit.<field>` on the element that renders a field (visual editing).
+- **Everything an editor can see must be editable in place:** spread `{...entry.edit.<field>}` on the element that renders each field (see `landing-pages-and-editing`). New components that render CMS fields take the entry or its edit attributes. Show `ImagePlaceholder` for empty images only when `isEditing(entry)`.
 - Missing entries: `return Astro.rewrite('/404')`.
 - The seed only applies to a fresh database. Schema changes on an existing site go through the admin or CLI.
 

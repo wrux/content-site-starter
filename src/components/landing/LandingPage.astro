@@ -1,0 +1,19 @@
+---
+/**
+ * A landing page entry: the hero (top-level fields, each editable in place)
+ * followed by its sections (the `sections` blocks field).
+ */
+import type { ContentEntry } from 'emdash';
+import type { LandingPage } from '../../../emdash-env';
+import LandingHero from './LandingHero.astro';
+import Sections from './Sections.astro';
+
+export interface Props {
+  page: ContentEntry<LandingPage>;
+}
+
+const { page } = Astro.props;
+---
+
+<LandingHero page={page} />
+<Sections blocks={page.data.sections ?? []} edit={page.edit.sections} />

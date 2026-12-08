@@ -1,0 +1,77 @@
+---
+/**
+ * Landing page hero. Every visible field carries its `edit` attributes, so in
+ * edit mode the headline, eyebrow, intro, image and button labels are edited
+ * in place on the page.
+ */
+import type { ContentEntry } from 'emdash';
+import { Image } from 'emdash/ui';
+import Button from '~/components/Button.astro';
+import ImagePlaceholder from '~/components/ImagePlaceholder.astro';
+import { isEditing } from '~/lib/edit';
+import type { LandingPage } from '../../../emdash-env';
+
+export interface Props {
+  page: ContentEntry<LandingPage>;
+}
+
+const { page } = Astro.props;
+const { title, eyebrow, intro, hero_image: image } = page.data;
+const { primary_label, primary_url, secondary_label, secondary_url } = page.data;
+// Editors see an empty image slot they can click to choose a hero image.
+const editing = isEditing(page);
+---
+
+<header class="mx-auto w-full max-w-page px-5 pt-12 pb-16 sm:px-8 sm:pt-20 sm:pb-24">
+  <div class:list={['grid items-center gap-12', (image || editing) && 'lg:grid-cols-[1.1fr_1fr]']}>
+    <div class="max-w-3xl">
+      {eyebrow && (
+        <p class="mb-4 text-xs font-semibold tracking-[0.12em] text-muted uppercase" {...page.edit.eyebrow}>
+          {eyebrow}
+        </p>
+      )}
+      <h1
+        class="font-display text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl"
+        {...page.edit.title}
+      >
+        {title}
+      </h1>
+      {intro && (
+        <p class="mt-6 max-w-2xl text-lg text-pretty text-muted sm:text-xl" {...page.edit.intro}>
+          {intro}
+        </p>
+      )}
+      {(primary_label || secondary_label) && (
+        <div class="mt-8 flex flex-wrap gap-3">
+          {primary_label && primary_url && (
+            <Button href={primary_url} {...page.edit.primary_label}>
+              {primary_label}
+            </Button>
+          )}
+          {secondary_label && secondary_url && (
+            <Button href={secondary_url} variant="secondary" {...page.edit.secondary_label}>
+              {secondary_label}
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+    {image && (
+      <div class="overflow-hidden rounded-3xl bg-surface" {...page.edit.hero_image}>
+        <Image
+          image={image}
+          alt={image.alt ?? ''}
+          width={720}
+          height={540}
+          sizes="(min-width: 64rem) 34rem, 100vw"
+          class="aspect-[4/3] w-full object-cover"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    )}
+    {!image && editing && (
+      <ImagePlaceholder label="Add a hero image" class="aspect-[4/3]" {...page.edit.hero_image} />
+    )}
+  </div>
+</header>

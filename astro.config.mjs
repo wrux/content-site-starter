@@ -40,6 +40,28 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    optimizeDeps: {
+      // Pre-bundle EmDash's inline (edit-mode) rich-text editor in one pass.
+      // Discovered lazily, its TipTap/ProseMirror deps are bundled twice and
+      // the editor fails with "Adding different instances of a keyed plugin".
+      include: [
+        'emdash > @tiptap/core',
+        'emdash > @tiptap/react',
+        'emdash > @tiptap/react/menus',
+        'emdash > @tiptap/pm/commands',
+        'emdash > @tiptap/pm/model',
+        'emdash > @tiptap/pm/schema-list',
+        'emdash > @tiptap/pm/state',
+        'emdash > @tiptap/pm/transform',
+        'emdash > @tiptap/extension-code-block-lowlight',
+        'emdash > @tiptap/extension-placeholder',
+        'emdash > @tiptap/extension-typography',
+        'emdash > @tiptap/suggestion',
+        'emdash > @floating-ui/react',
+        'emdash > @phosphor-icons/react',
+        'emdash > lowlight',
+      ],
+    },
   },
   // Self-hosted at build time by Astro's font API: no third-party request at
   // runtime. Swap the families here; the CSS reads the variables.

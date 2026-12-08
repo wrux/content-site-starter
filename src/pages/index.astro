@@ -1,41 +1,52 @@
 ---
-import { getEmDashCollection } from 'emdash';
-import Button from '~/components/Button.astro';
+/**
+ * The homepage is the landing page with the slug `home` (admin → Landing
+ * pages → home), so editors control it like any other landing page. Without
+ * one, it falls back to the site title and the latest posts.
+ */
+import { getEmDashCollection, getEmDashEntry, getSeoMeta } from 'emdash';
+import LandingPage from '~/components/landing/LandingPage.astro';
 import PageHeader from '~/components/PageHeader.astro';
 import PostList from '~/components/PostList.astro';
 import PageLayout from '~/layouts/PageLayout.astro';
 import { getSite } from '~/lib/site';
 
+const HOME_SLUG = 'home';
+
 const site = await getSite(Astro);
-const { entries: posts, cacheHint } = await getEmDashCollection('posts', {
-  orderBy: { published_at: 'desc' },
-  limit: 6,
-});
+const origin = Astro.site?.origin ?? Astro.url.origin;
+
+const { entry: home, error, cacheHint } = await getEmDashEntry('landing_pages', HOME_SLUG);
+if (error) throw error;
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const seo = home ? getSeoMeta(home, { siteTitle: site.title, siteUrl: origin, path: '/' }) : undefined;
+
+const fallback = home
+  ? undefined
+  : await getEmDashCollection('posts', { orderBy: { published_at: 'desc' }, limit: 6 });
+if (fallback && Astro.cache?.enabled) Astro.cache.set(fallback.cacheHint);
 ---
 
-<PageLayout description={site.tagline} breadcrumbs={[]}>
-  <PageHeader eyebrow="Welcome" title={site.title} intro={site.tagline}>
-    <div class="mt-8 flex flex-wrap gap-3">
-      <Button href="/posts">Read the latest</Button>
-      <Button href="/about" variant="secondary">
-        About
-      </Button>
-    </div>
-  </PageHeader>
-
-  <section class="mx-auto w-full max-w-page px-5 sm:px-8" aria-labelledby="latest-title">
-    <div class="mb-8 flex items-end justify-between gap-4">
-      <h2 id="latest-title" class="font-display text-3xl font-semibold tracking-tight">
-        Latest posts
-      </h2>
-      <a href="/posts" class="text-sm font-semibold text-accent hover:underline">
-        All posts →
-      </a>
-    </div>
-    <PostList
-      posts={posts}
-      emptyMessage="No posts yet. Write the first one in the admin at /_emdash/admin."
-    />
-  </section>
-</PageLayout>
+{home ? (
+  <PageLayout
+    description={seo?.description ?? home.data.intro}
+    image={seo?.ogImage}
+    canonical={`${origin}/`}
+    content={{ collection: 'landing_pages', id: home.data.id, slug: HOME_SLUG }}
+    pageType="website"
+    breadcrumbs={[]}
+  >
+    <LandingPage page={home} />
+  </PageLayout>
+) : (
+  <PageLayout description={site.tagline} breadcrumbs={[]}>
+    <PageHeader title={site.title} intro={site.tagline} />
+    <section class="mx-auto w-full max-w-page px-5 sm:px-8">
+      <PostList
+        posts={fallback?.entries ?? []}
+        emptyMessage="Create a landing page with the slug “home” in the admin to design this page."
+      />
+    </section>
+  </PageLayout>
+)}

@@ -1,0 +1,42 @@
+---
+import { Image } from 'emdash/ui';
+import RichText from '~/components/rich-text/RichText.astro';
+import type { LandingPageSectionsMediaTextBlock } from '../../../../emdash-env';
+
+export interface Props {
+  block: LandingPageSectionsMediaTextBlock;
+}
+
+const { block } = Astro.props;
+const imageLeft = block.image_position === 'left';
+---
+
+<section class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+  <div class:list={[imageLeft && 'lg:order-2']}>
+    {block.heading && (
+      <h2 class="mb-6 font-display text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+        {block.heading}
+      </h2>
+    )}
+    {block.body && <RichText value={block.body} class="text-muted" />}
+    {block.link_label && block.link_url && (
+      <a href={block.link_url} class="mt-6 inline-flex font-semibold text-accent hover:underline">
+        {block.link_label} →
+      </a>
+    )}
+  </div>
+  <div class:list={['overflow-hidden rounded-3xl bg-surface', imageLeft && 'lg:order-1']}>
+    {block.image ? (
+      <Image
+        image={block.image}
+        alt={block.image.alt ?? ''}
+        width={720}
+        height={540}
+        sizes="(min-width: 64rem) 34rem, 100vw"
+        class="aspect-[4/3] w-full object-cover"
+      />
+    ) : (
+      <div class="aspect-[4/3] bg-gradient-to-br from-accent-soft to-surface" aria-hidden="true" />
+    )}
+  </div>
+</section>

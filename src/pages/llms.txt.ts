@@ -9,7 +9,8 @@ import { getSite } from '~/lib/site';
 export const GET: APIRoute = async ({ site: siteUrl, url }) => {
   const origin = siteUrl?.origin ?? url.origin;
   const site = await getSite();
-  const [{ entries: pages }, { entries: posts }] = await Promise.all([
+  const [{ entries: landingPages }, { entries: pages }, { entries: posts }] = await Promise.all([
+    getEmDashCollection('landing_pages', { limit: 100 }),
     getEmDashCollection('pages', { limit: 100 }),
     getEmDashCollection('posts', { orderBy: { published_at: 'desc' }, limit: 100 }),
   ]);
@@ -23,6 +24,12 @@ export const GET: APIRoute = async ({ site: siteUrl, url }) => {
     '',
     `- [Home](${origin}/)`,
     `- [Posts](${origin}/posts): every post, newest first`,
+    ...landingPages
+      .filter((page) => page.id !== 'home')
+      .map(
+        (page) =>
+          `- [${page.data.title}](${origin}/${page.id})${page.data.intro ? `: ${page.data.intro}` : ''}`,
+      ),
     ...pages.map((page) => `- [${page.data.title}](${origin}/${page.id})`),
     '',
     '## Posts',

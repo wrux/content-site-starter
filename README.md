@@ -4,11 +4,13 @@ A batteries-included starting point for content websites — blogs, magazines, d
 
 **Astro 7** · **EmDash CMS** · **Tailwind CSS 4** · **sigmx** · **Cloudflare Workers, D1 and R2**
 
-- **A real CMS from minute one.** EmDash gives editors an admin at `/_emdash/admin` with drafts, revisions, scheduling, media, menus, taxonomies, search, SEO panels and live visual editing. Content lives in D1, media in R2.
+- **A real CMS from minute one.** EmDash gives editors an admin at `/_emdash/admin` with drafts, revisions, scheduling, media, menus, taxonomies, search and SEO panels. Content lives in D1, media in R2.
+- **Edit in place.** Every headline, paragraph, image and rich-text body on the site is wired for EmDash's edit mode: sign in, flip the toggle and click to edit.
+- **Landing pages.** A `landing_pages` content type with a hero and composable sections (text, features, image and text, latest posts, questions, call to action). The homepage is one of them.
 - **A designed baseline, not a blank page.** Tailwind utility classes on every element, OKLCH theme tokens with light and dark modes, Portable Text rendered through components you style with classes, and cross-document view transitions — re-skin it by changing a few variables.
 - **Almost no client JavaScript.** Interactivity is [sigmx](https://sigmx.dev) attributes in the markup; the build ships only the plugins you use.
 - **Found and shared.** Per-page meta, Open Graph, JSON-LD, breadcrumbs, sitemaps, RSS, `robots.txt` and `llms.txt`, all generated from content.
-- **Agent-ready.** `AGENTS.md`, nine task-focused skills in `.agents/skills`, the EmDash docs MCP server pre-configured, and a `check` script that is the definition of done.
+- **Agent-ready.** `AGENTS.md`, ten task-focused skills in `.agents/skills`, the EmDash docs MCP server pre-configured, and a `check` script that is the definition of done.
 
 ## Use this template
 
@@ -22,7 +24,9 @@ npm run dev
 
 Or click **Use this template** on GitHub. Requires Node.js 24 (see `.node-version`).
 
-Open <http://localhost:4321/_emdash/admin> and complete the setup wizard (or, in development, sign in instantly at `/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin`). Setup applies `seed/seed.json`: posts and pages collections, categories, tags, a primary menu and demo content.
+Open <http://localhost:4321/admin> (a shortcut to EmDash's admin at `/_emdash/admin`) and complete the setup wizard (or, in development, sign in instantly at `/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin`). Setup applies `seed/seed.json`: posts, pages and landing pages, categories, tags, a primary menu and demo content, including a homepage built from sections.
+
+To edit in place, stay signed in, open the site and switch on **Edit mode** in the toolbar at the bottom of the page. Text and images edit right on the page; sections open in the admin.
 
 ### Building with an agent
 
@@ -57,6 +61,7 @@ scripts/setup.mjs      First-run setup and renaming
 src/
   layouts/             BaseLayout (head, SEO, theme) and PageLayout (header, main, footer)
   components/          Button, SiteHeader, SiteFooter, ThemeToggle, PageHeader, PostCard, PostList
+  components/landing/  Landing page hero and section components
   components/rich-text Portable Text renderer (RichText) and its block, list and mark components
   lib/                 site settings and menu, formatting helpers
   pages/               home, posts, post, pages, category, tag, search, 404, rss.xml, llms.txt, robots.txt
@@ -69,10 +74,10 @@ wrangler.jsonc         Worker and bindings
 
 | Route             | Source                                            |
 | ----------------- | ------------------------------------------------- |
-| `/`               | Site title, tagline and latest posts              |
+| `/`               | The `home` landing page                           |
 | `/posts`          | All posts, cursor-paginated                       |
 | `/posts/:slug`    | A post, with reading time, tags and related posts |
-| `/:slug`          | A page from the Pages collection (e.g. `/about`)  |
+| `/:slug`          | A page (e.g. `/about`) or a landing page          |
 | `/category/:slug` | Posts in a category                               |
 | `/tag/:slug`      | Posts with a tag                                  |
 | `/search?q=`      | Full-text search (works without JavaScript)       |

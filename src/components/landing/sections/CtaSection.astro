@@ -1,0 +1,22 @@
+---
+import Button from '~/components/Button.astro';
+import type { LandingPageSectionsCtaBlock } from '../../../../emdash-env';
+
+export interface Props {
+  block: LandingPageSectionsCtaBlock;
+}
+
+const { block } = Astro.props;
+---
+
+<section class="rounded-3xl bg-accent-soft px-6 py-14 text-center sm:px-12 sm:py-20">
+  <h2 class="mx-auto max-w-2xl font-display text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+    {block.heading}
+  </h2>
+  {block.body && <p class="mx-auto mt-4 max-w-xl text-lg text-pretty text-muted">{block.body}</p>}
+  {block.button_label && block.button_url && (
+    <Button href={block.button_url} class="mt-8">
+      {block.button_label}
+    </Button>
+  )}
+</section>

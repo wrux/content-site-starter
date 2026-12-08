@@ -1,6 +1,10 @@
 ---
-/** Pages from the `pages` collection, at /<slug> (e.g. /about). */
+/**
+ * Top-level URLs (/about, /pricing…): a page from the `pages` collection, or
+ * else a landing page from `landing_pages`. The `home` landing page lives at /.
+ */
 import { decodeSlug, getEmDashEntry, getSeoMeta } from 'emdash';
+import LandingPage from '~/components/landing/LandingPage.astro';
 import PageHeader from '~/components/PageHeader.astro';
 import RichText from '~/components/rich-text/RichText.astro';
 import PageLayout from '~/layouts/PageLayout.astro';
@@ -8,28 +12,52 @@ import { getSite } from '~/lib/site';
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.rewrite('/404');
+if (slug === 'home') return Astro.redirect('/', 301);
 
-const { entry: page, error, cacheHint } = await getEmDashEntry('pages', slug);
-if (error) throw error;
-if (!page) return Astro.rewrite('/404');
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const pageResult = await getEmDashEntry('pages', slug);
+if (pageResult.error) throw pageResult.error;
+const page = pageResult.entry;
+
+const landingResult = page ? undefined : await getEmDashEntry('landing_pages', slug);
+if (landingResult?.error) throw landingResult.error;
+const landing = landingResult?.entry;
+
+if (!page && !landing) return Astro.rewrite('/404');
+if (Astro.cache?.enabled) Astro.cache.set((landingResult ?? pageResult).cacheHint);
 
 const site = await getSite(Astro);
 const origin = Astro.site?.origin ?? Astro.url.origin;
-const seo = getSeoMeta(page, { siteTitle: site.title, siteUrl: origin, path: `/${page.id}` });
+const entry = (page ?? landing)!;
+const seo = getSeoMeta(entry, { siteTitle: site.title, siteUrl: origin, path: `/${entry.id}` });
 ---
 
-<PageLayout
-  title={page.data.title}
-  description={seo.description}
-  image={seo.ogImage}
-  canonical={seo.canonical}
-  content={{ collection: 'pages', id: page.data.id, slug }}
-  pageType="website"
-  breadcrumbs={[{ name: page.data.title, url: `${origin}/${page.id}` }]}
->
-  <PageHeader title={page.data.title} titleAttrs={page.edit.title} />
-  <div class="mx-auto w-full max-w-page px-5 sm:px-8" {...page.edit.content}>
-    <RichText value={page.data.content} />
-  </div>
-</PageLayout>
+{page ? (
+  <PageLayout
+    title={page.data.title}
+    description={seo.description}
+    image={seo.ogImage}
+    canonical={seo.canonical}
+    content={{ collection: 'pages', id: page.data.id, slug }}
+    pageType="website"
+    breadcrumbs={[{ name: page.data.title, url: `${origin}/${page.id}` }]}
+  >
+    <PageHeader title={page.data.title} titleAttrs={page.edit.title} />
+    <div class="mx-auto w-full max-w-page px-5 sm:px-8" {...page.edit.content}>
+      <RichText value={page.data.content} />
+    </div>
+  </PageLayout>
+) : (
+  landing && (
+    <PageLayout
+      title={landing.data.title}
+      description={seo.description ?? landing.data.intro}
+      image={seo.ogImage}
+      canonical={seo.canonical}
+      content={{ collection: 'landing_pages', id: landing.data.id, slug }}
+      pageType="website"
+      breadcrumbs={[{ name: landing.data.title, url: `${origin}/${landing.id}` }]}
+    >
+      <LandingPage page={landing} />
+    </PageLayout>
+  )
+)}

@@ -1,0 +1,50 @@
+---
+/**
+ * Renders a `blocks` field section by section. Each section gets the field's
+ * edit attributes: in edit mode, clicking a section opens the entry in the
+ * admin, where sections are edited, added and reordered.
+ *
+ * To add a section type: define it in seed/seed.json → blockTypes (and the
+ * collection's allowedTypes), restart `npm run dev` to regenerate types, write
+ * a component in ./sections and add it to `components` below.
+ */
+import type { LandingPageSectionsBlock } from '../../../emdash-env';
+import CtaSection from './sections/CtaSection.astro';
+import FaqSection from './sections/FaqSection.astro';
+import FeaturesSection from './sections/FeaturesSection.astro';
+import LatestPostsSection from './sections/LatestPostsSection.astro';
+import MediaTextSection from './sections/MediaTextSection.astro';
+import RichTextSection from './sections/RichTextSection.astro';
+
+export interface Props {
+  blocks: LandingPageSectionsBlock[];
+  /** `entry.edit.<field>` for the blocks field. */
+  edit?: Record<string, unknown>;
+}
+
+const { blocks, edit = {} } = Astro.props;
+
+const components = {
+  rich_text: RichTextSection,
+  features: FeaturesSection,
+  media_text: MediaTextSection,
+  latest_posts: LatestPostsSection,
+  faq: FaqSection,
+  cta: CtaSection,
+} satisfies Record<LandingPageSectionsBlock['_type'], unknown>;
+---
+
+{blocks.map((block) => {
+  const Component = components[block._type] as (props: { block: typeof block }) => unknown;
+  return Component ? (
+    <div class="mx-auto w-full max-w-page px-5 py-12 sm:px-8 sm:py-16" data-section={block._type} {...edit}>
+      <Component block={block} />
+    </div>
+  ) : (
+    import.meta.env.DEV && (
+      <p role="alert" class="mx-auto max-w-page px-5 py-8 text-red-600 sm:px-8">
+        No component for section type “{(block as { _type: string })._type}”. Add one in Sections.astro.
+      </p>
+    )
+  );
+})}

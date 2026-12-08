@@ -1,0 +1,16 @@
+---
+import RichText from '~/components/rich-text/RichText.astro';
+import type { LandingPageSectionsRichTextBlock } from '../../../../emdash-env';
+import SectionHeading from '../SectionHeading.astro';
+
+export interface Props {
+  block: LandingPageSectionsRichTextBlock;
+}
+
+const { block } = Astro.props;
+---
+
+<section>
+  <SectionHeading heading={block.heading} />
+  {block.body && <RichText value={block.body} />}
+</section>

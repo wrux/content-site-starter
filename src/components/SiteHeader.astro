@@ -51,7 +51,7 @@ const isCurrent = (url: string) => url === path || (url !== '/' && path.startsWi
     <div class="hidden text-sm md:block">
       <LiveSearch
         placeholder="Search…"
-        collections={['posts', 'pages']}
+        collections={['posts', 'pages', 'landing_pages']}
         searchPage="/search"
         expandOnFocus={{ collapsed: '10rem', expanded: '16rem' }}
       />

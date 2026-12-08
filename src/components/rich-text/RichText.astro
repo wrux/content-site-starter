@@ -7,6 +7,11 @@
  * paragraphs and headings (Block), lists (List, ListItem), quotes
  * (Blockquote) and inline marks (Link, Code). Style rich text by editing those
  * components' classes; pass `components` to override per page.
+ *
+ * In edit mode EmDash replaces the rendered text with its inline editor
+ * (TipTap), whose markup these components don't produce. `editorClasses`
+ * mirrors their styles onto the editor's elements so editing looks like the
+ * published page: keep the two in step when you restyle rich text.
  */
 
 import { mergeComponents, PortableText, type SomePortableTextComponents } from 'emdash/ui';
@@ -32,8 +37,22 @@ const base = {
   mark: { link: Link, code: Code },
   type: { blockquoteGroup: Blockquote },
 } satisfies SomePortableTextComponents;
+
+// Mirrors Block, List, Blockquote, Link and Code for the inline editor (.ProseMirror).
+const editorClasses = [
+  '[&_.ProseMirror>*+*]:mt-5',
+  '[&_.ProseMirror_:is(h1,h2,h3,h4)]:font-display [&_.ProseMirror_:is(h1,h2,h3,h4)]:font-semibold [&_.ProseMirror_:is(h1,h2,h3,h4)]:tracking-tight',
+  '[&_.ProseMirror_:is(h1,h2)]:mt-12 [&_.ProseMirror_:is(h1,h2)]:text-3xl',
+  '[&_.ProseMirror_h3]:mt-10 [&_.ProseMirror_h3]:text-2xl',
+  '[&_.ProseMirror_h4]:mt-8 [&_.ProseMirror_h4]:text-xl',
+  '[&_.ProseMirror_:is(ul,ol)]:grid [&_.ProseMirror_:is(ul,ol)]:gap-2 [&_.ProseMirror_:is(ul,ol)]:pl-6',
+  '[&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_li]:marker:text-muted',
+  '[&_.ProseMirror_blockquote]:border-l-4 [&_.ProseMirror_blockquote]:border-accent [&_.ProseMirror_blockquote]:pl-6 [&_.ProseMirror_blockquote]:font-display [&_.ProseMirror_blockquote]:text-xl [&_.ProseMirror_blockquote]:italic',
+  '[&_.ProseMirror_a]:text-accent [&_.ProseMirror_a]:underline',
+  '[&_.ProseMirror_:not(pre)>code]:rounded-sm [&_.ProseMirror_:not(pre)>code]:bg-surface [&_.ProseMirror_:not(pre)>code]:px-1.5 [&_.ProseMirror_:not(pre)>code]:font-mono [&_.ProseMirror_:not(pre)>code]:text-[0.875em]',
+];
 ---
 
-<div class:list={['max-w-prose text-lg/relaxed text-fg', className]}>
+<div class:list={['max-w-prose text-lg/relaxed text-fg', editorClasses, className]}>
   <PortableText value={value} components={components ? mergeComponents(base, components) : base} />
 </div>

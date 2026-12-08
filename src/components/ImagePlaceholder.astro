@@ -1,0 +1,21 @@
+---
+/**
+ * An empty image slot shown only to editors in edit mode. Spread the field's
+ * edit attributes on it (`{...entry.edit.featured_image}`): clicking it opens
+ * the media picker.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'div'> & { label?: string };
+const { label = 'Add an image', class: className, ...attrs } = Astro.props;
+---
+
+<div
+  class:list={[
+    'grid place-items-center rounded-3xl border-2 border-dashed border-border-strong bg-surface text-sm font-medium text-muted',
+    className,
+  ]}
+  {...attrs}
+>
+  {label}
+</div>

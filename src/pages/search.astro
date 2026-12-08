@@ -11,11 +11,14 @@ import PageLayout from '~/layouts/PageLayout.astro';
 
 const query = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 200);
 const results = query
-  ? await search(query, { collections: ['posts', 'pages'], status: 'published', limit: 20 })
+  ? await search(query, { collections: ['posts', 'pages', 'landing_pages'], status: 'published', limit: 20 })
   : { items: [] };
 
-const hrefFor = (item: { collection: string; slug?: string | null; id: string }) =>
-  item.collection === 'posts' ? `/posts/${item.slug ?? item.id}` : `/${item.slug ?? item.id}`;
+const hrefFor = (item: { collection: string; slug?: string | null; id: string }) => {
+  const slug = item.slug ?? item.id;
+  if (item.collection === 'posts') return `/posts/${slug}`;
+  return item.collection === 'landing_pages' && slug === 'home' ? '/' : `/${slug}`;
+};
 ---
 
 <PageLayout title={query ? `Search: ${query}` : 'Search'} noindex>

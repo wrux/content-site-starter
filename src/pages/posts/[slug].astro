@@ -2,9 +2,11 @@
 import { decodeSlug, getEmDashCollection, getEmDashEntry, getSeoMeta } from 'emdash';
 import { Image } from 'emdash/ui';
 import Button from '~/components/Button.astro';
+import ImagePlaceholder from '~/components/ImagePlaceholder.astro';
 import PostCard from '~/components/PostCard.astro';
 import RichText from '~/components/rich-text/RichText.astro';
 import PageLayout from '~/layouts/PageLayout.astro';
+import { isEditing } from '~/lib/edit';
 import { formatDate, readingTime } from '~/lib/format';
 import { getSite } from '~/lib/site';
 
@@ -26,6 +28,7 @@ const categories = post.data.terms?.category ?? [];
 const tags = post.data.terms?.tag ?? [];
 const author = post.data.byline?.displayName;
 const minutes = readingTime(content);
+const editing = isEditing(post);
 
 // A few more posts to read next.
 const { entries: recent } = await getEmDashCollection('posts', {
@@ -88,6 +91,11 @@ const more = recent.filter((p) => p.data.id !== post.data.id).slice(0, 3);
       </div>
     </header>
 
+    {!image && editing && (
+      <div class="mx-auto mb-12 w-full max-w-page px-5 sm:px-8">
+        <ImagePlaceholder label="Add a featured image" class="aspect-video" {...post.edit.featured_image} />
+      </div>
+    )}
     {image && (
       <figure class="mx-auto w-full max-w-page px-5 sm:px-8 mb-12" {...post.edit.featured_image}>
         <Image

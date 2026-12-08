@@ -10,6 +10,215 @@
     "title": "Content Site",
     "tagline": "Notes, essays and updates, published with EmDash."
   },
+  "blockTypes": [
+    {
+      "slug": "rich_text",
+      "label": "Text",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            {
+              "slug": "heading",
+              "label": "Heading",
+              "type": "string"
+            },
+            {
+              "slug": "body",
+              "label": "Body",
+              "type": "portableText"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "features",
+      "label": "Features",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            {
+              "slug": "heading",
+              "label": "Heading",
+              "type": "string"
+            },
+            {
+              "slug": "intro",
+              "label": "Intro",
+              "type": "text"
+            },
+            {
+              "slug": "items",
+              "label": "Items",
+              "type": "repeater",
+              "validation": {
+                "subFields": [
+                  {
+                    "slug": "title",
+                    "label": "Title",
+                    "type": "string",
+                    "required": true
+                  },
+                  {
+                    "slug": "body",
+                    "label": "Body",
+                    "type": "text"
+                  }
+                ],
+                "maxItems": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "media_text",
+      "label": "Image and text",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            {
+              "slug": "heading",
+              "label": "Heading",
+              "type": "string"
+            },
+            {
+              "slug": "body",
+              "label": "Body",
+              "type": "portableText"
+            },
+            {
+              "slug": "image",
+              "label": "Image",
+              "type": "image"
+            },
+            {
+              "slug": "image_position",
+              "label": "Image position",
+              "type": "select",
+              "validation": {
+                "options": ["left", "right"]
+              }
+            },
+            {
+              "slug": "link_label",
+              "label": "Link label",
+              "type": "string"
+            },
+            {
+              "slug": "link_url",
+              "label": "Link URL",
+              "type": "url"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "latest_posts",
+      "label": "Latest posts",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            {
+              "slug": "heading",
+              "label": "Heading",
+              "type": "string"
+            },
+            {
+              "slug": "count",
+              "label": "Number of posts",
+              "type": "integer",
+              "validation": {
+                "min": 1,
+                "max": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "faq",
+      "label": "Questions",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            {
+              "slug": "heading",
+              "label": "Heading",
+              "type": "string"
+            },
+            {
+              "slug": "items",
+              "label": "Questions",
+              "type": "repeater",
+              "validation": {
+                "subFields": [
+                  {
+                    "slug": "question",
+                    "label": "Question",
+                    "type": "string",
+                    "required": true
+                  },
+                  {
+                    "slug": "answer",
+                    "label": "Answer",
+                    "type": "text",
+                    "required": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "cta",
+      "label": "Call to action",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            {
+              "slug": "heading",
+              "label": "Heading",
+              "type": "string",
+              "required": true
+            },
+            {
+              "slug": "body",
+              "label": "Body",
+              "type": "text"
+            },
+            {
+              "slug": "button_label",
+              "label": "Button label",
+              "type": "string"
+            },
+            {
+              "slug": "button_url",
+              "label": "Button URL",
+              "type": "url"
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "collections": [
     {
       "slug": "posts",
@@ -62,6 +271,67 @@
           "label": "Content",
           "type": "portableText",
           "searchable": true
+        }
+      ]
+    },
+    {
+      "slug": "landing_pages",
+      "label": "Landing pages",
+      "labelSingular": "Landing page",
+      "urlPattern": "/{slug}",
+      "supports": ["drafts", "revisions", "preview", "search", "seo"],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Headline",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "eyebrow",
+          "label": "Eyebrow",
+          "type": "string"
+        },
+        {
+          "slug": "intro",
+          "label": "Intro",
+          "type": "text",
+          "searchable": true
+        },
+        {
+          "slug": "hero_image",
+          "label": "Hero image",
+          "type": "image"
+        },
+        {
+          "slug": "primary_label",
+          "label": "Primary button label",
+          "type": "string"
+        },
+        {
+          "slug": "primary_url",
+          "label": "Primary button URL",
+          "type": "url"
+        },
+        {
+          "slug": "secondary_label",
+          "label": "Secondary button label",
+          "type": "string"
+        },
+        {
+          "slug": "secondary_url",
+          "label": "Secondary button URL",
+          "type": "url"
+        },
+        {
+          "slug": "sections",
+          "label": "Sections",
+          "type": "blocks",
+          "validation": {
+            "allowedTypes": ["rich_text", "features", "media_text", "latest_posts", "faq", "cta"],
+            "maxItems": 30
+          }
         }
       ]
     }
@@ -198,7 +468,7 @@
                 {
                   "_type": "span",
                   "_key": "k5",
-                  "text": "Everything you read here is managed in the admin at /_emdash/admin. Pages like this one live in the Pages collection; articles live in Posts.",
+                  "text": "Everything you read here is managed in the admin at /admin. Pages like this one live in the Pages collection; articles live in Posts.",
                   "marks": []
                 }
               ]
@@ -689,6 +959,166 @@
         "taxonomies": {
           "category": ["general"],
           "tag": ["starter"]
+        }
+      }
+    ],
+    "landing_pages": [
+      {
+        "id": "home",
+        "slug": "home",
+        "status": "published",
+        "data": {
+          "title": "A content site that’s ready on day one",
+          "eyebrow": "Content Site",
+          "intro": "Notes, essays and updates, published with EmDash. This homepage is a landing page: sign in and switch on edit mode to change any of it in place.",
+          "primary_label": "Read the latest",
+          "primary_url": "/posts",
+          "secondary_label": "About",
+          "secondary_url": "/about",
+          "sections": [
+            {
+              "_type": "features",
+              "_version": 1,
+              "_key": "home-0",
+              "heading": "Everything a content site needs",
+              "intro": "The parts every site rebuilds, already in place.",
+              "items": [
+                {
+                  "title": "Edit in place",
+                  "body": "Click a heading, a paragraph or an image to change it on the page."
+                },
+                {
+                  "title": "Landing pages",
+                  "body": "Compose pages from sections: text, features, image and text, questions, posts and calls to action."
+                },
+                {
+                  "title": "Search and feeds",
+                  "body": "Full-text search, RSS, sitemaps and llms.txt come from your content."
+                },
+                {
+                  "title": "Light and dark",
+                  "body": "A theme built on a handful of colour tokens, with dark mode included."
+                },
+                {
+                  "title": "Fast by default",
+                  "body": "Server-rendered on Cloudflare with almost no JavaScript in the browser."
+                },
+                {
+                  "title": "Agent-ready",
+                  "body": "Guides and skills so coding agents can extend the site safely."
+                }
+              ]
+            },
+            {
+              "_type": "media_text",
+              "_version": 1,
+              "_key": "home-9",
+              "heading": "Write once, publish everywhere",
+              "body": [
+                {
+                  "_type": "block",
+                  "_key": "b1",
+                  "style": "normal",
+                  "markDefs": [],
+                  "children": [
+                    {
+                      "_type": "span",
+                      "_key": "s2",
+                      "text": "Posts and pages are structured content, so the same words feed the page, the search index, the RSS feed and link previews.",
+                      "marks": []
+                    }
+                  ]
+                },
+                {
+                  "_type": "block",
+                  "_key": "b3",
+                  "style": "normal",
+                  "markDefs": [],
+                  "children": [
+                    {
+                      "_type": "span",
+                      "_key": "s4",
+                      "text": "Drafts, revisions and scheduled publishing",
+                      "marks": []
+                    }
+                  ],
+                  "listItem": "bullet",
+                  "level": 1
+                },
+                {
+                  "_type": "block",
+                  "_key": "b5",
+                  "style": "normal",
+                  "markDefs": [],
+                  "children": [
+                    {
+                      "_type": "span",
+                      "_key": "s6",
+                      "text": "An SEO panel on every entry",
+                      "marks": []
+                    }
+                  ],
+                  "listItem": "bullet",
+                  "level": 1
+                },
+                {
+                  "_type": "block",
+                  "_key": "b7",
+                  "style": "normal",
+                  "markDefs": [],
+                  "children": [
+                    {
+                      "_type": "span",
+                      "_key": "s8",
+                      "text": "Media stored on Cloudflare R2",
+                      "marks": []
+                    }
+                  ],
+                  "listItem": "bullet",
+                  "level": 1
+                }
+              ],
+              "image_position": "right",
+              "link_label": "See the posts",
+              "link_url": "/posts"
+            },
+            {
+              "_type": "latest_posts",
+              "_version": 1,
+              "_key": "home-10",
+              "heading": "Latest posts",
+              "count": 3
+            },
+            {
+              "_type": "faq",
+              "_version": 1,
+              "_key": "home-11",
+              "heading": "Questions",
+              "items": [
+                {
+                  "question": "How do I edit this page?",
+                  "answer": "Sign in at /admin, come back to the site and turn on edit mode in the toolbar. Click any outlined area to edit it."
+                },
+                {
+                  "question": "How do I add a section?",
+                  "answer": "Open the landing page in the admin and add a block to Sections. Sections can be reordered and removed there too."
+                },
+                {
+                  "question": "Can I make more landing pages?",
+                  "answer": "Yes. Each landing page is served at its slug, for example /services or /pricing."
+                }
+              ]
+            },
+            {
+              "_type": "cta",
+              "_version": 1,
+              "_key": "home-12",
+              "heading": "Start writing",
+              "body": "Your first post is a click away.",
+              "button_label": "Open the admin",
+              "button_url": "/admin"
+            }
+          ]
         }
       }
     ]

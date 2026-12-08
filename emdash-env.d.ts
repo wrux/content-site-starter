@@ -5,6 +5,96 @@
 
 import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock } from "emdash";
 
+export interface LandingPageSectionsRichTextV1Block {
+  _type: "rich_text";
+  _version: 1;
+  _key: string;
+  "heading"?: string | null;
+  "body"?: PortableTextBlock[] | null;
+}
+
+export type LandingPageSectionsRichTextBlock = LandingPageSectionsRichTextV1Block;
+
+export interface LandingPageSectionsFeaturesV1Block {
+  _type: "features";
+  _version: 1;
+  _key: string;
+  "heading"?: string | null;
+  "intro"?: string | null;
+  "items"?: { "title": string; "body"?: string | null }[] | null;
+}
+
+export type LandingPageSectionsFeaturesBlock = LandingPageSectionsFeaturesV1Block;
+
+export interface LandingPageSectionsMediaTextV1Block {
+  _type: "media_text";
+  _version: 1;
+  _key: string;
+  "heading"?: string | null;
+  "body"?: PortableTextBlock[] | null;
+  "image"?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } } | null;
+  "image_position"?: "left" | "right" | null;
+  "link_label"?: string | null;
+  "link_url"?: string | null;
+}
+
+export type LandingPageSectionsMediaTextBlock = LandingPageSectionsMediaTextV1Block;
+
+export interface LandingPageSectionsLatestPostsV1Block {
+  _type: "latest_posts";
+  _version: 1;
+  _key: string;
+  "heading"?: string | null;
+  "count"?: number | null;
+}
+
+export type LandingPageSectionsLatestPostsBlock = LandingPageSectionsLatestPostsV1Block;
+
+export interface LandingPageSectionsFaqV1Block {
+  _type: "faq";
+  _version: 1;
+  _key: string;
+  "heading"?: string | null;
+  "items"?: { "question": string; "answer": string }[] | null;
+}
+
+export type LandingPageSectionsFaqBlock = LandingPageSectionsFaqV1Block;
+
+export interface LandingPageSectionsCtaV1Block {
+  _type: "cta";
+  _version: 1;
+  _key: string;
+  "heading": string;
+  "body"?: string | null;
+  "button_label"?: string | null;
+  "button_url"?: string | null;
+}
+
+export type LandingPageSectionsCtaBlock = LandingPageSectionsCtaV1Block;
+
+export type LandingPageSectionsBlock = LandingPageSectionsRichTextBlock | LandingPageSectionsFeaturesBlock | LandingPageSectionsMediaTextBlock | LandingPageSectionsLatestPostsBlock | LandingPageSectionsFaqBlock | LandingPageSectionsCtaBlock;
+
+export interface LandingPage {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  eyebrow?: string;
+  intro?: string;
+  hero_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  primary_label?: string;
+  primary_url?: string;
+  secondary_label?: string;
+  secondary_url?: string;
+  sections?: LandingPageSectionsBlock[];
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface Page {
   id: string;
   slug: string | null;
@@ -37,6 +127,7 @@ export interface Post {
 
 declare module "emdash" {
   interface EmDashCollections {
+    landing_pages: LandingPage;
     pages: Page;
     posts: Post;
   }
