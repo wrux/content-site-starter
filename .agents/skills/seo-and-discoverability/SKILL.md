@@ -16,6 +16,16 @@ description: Get pages found and shared well — titles, meta descriptions, cano
 
 When a page passes `content={{ collection, id, slug }}`, the entry's **SEO panel** (admin → entry → SEO) overrides title, description, image, canonical and noindex automatically. So: **don't add your own `<meta>` / OG tags or an SEO library** — pass props to the layout.
 
+### SEO plugin
+
+[SEO & Schema Markup](https://plugins.emdashcms.com/plugins/@moorage.dev/seo) (`@moorage/plugin-seo`, registered in `astro.config.mjs`) hooks into `EmDashHead`:
+
+- replaces EmDash's single JSON-LD object with one linked graph per page (Organization or Person, WebSite, WebPage, BreadcrumbList, BlogPosting with authors);
+- writes the robots tag (`max-image-preview:large` etc.; per-collection noindex);
+- adds admin → **SEO** (pages to fix, redirects, who the site is for) and a **Google preview** panel in the entry editor.
+
+Use one schema plugin at a time. For custom schema on one entry, add a `json` field named `json_ld` to the collection. It runs in-process; on Workers Paid it can move to `sandboxed: [seo]` with `sandboxRunner: sandbox()` and a `worker_loaders` binding.
+
 ### Layout props (`PageLayout` / `BaseLayout`)
 
 | Prop          | Use                                                                              |

@@ -13,7 +13,7 @@ The `landing_pages` collection (see `seed/seed.json`) is for marketing-style pag
 | ---------------------------------- | -------- | --------------------------------- |
 | `title` (the headline), `eyebrow`, `intro` | string / text | `LandingHero.astro`     |
 | `hero_image`                       | image    | `LandingHero.astro`               |
-| `primary_label`/`_url`, `secondary_label`/`_url` | string / url | `LandingHero.astro` buttons |
+| `primary_link`, `secondary_link`  | json, `link-field:link` widget | `LandingHero.astro` buttons, via `resolveLink()` |
 | `sections`                         | blocks   | `Sections.astro` → `sections/*.astro` |
 
 Section types (`blockTypes` in the seed) and their components in `src/components/landing/sections/`:
@@ -40,6 +40,19 @@ Types for every block are generated into `emdash-env.d.ts` (`LandingPageSections
 
 Changing a block type's fields in a breaking way creates a new version: see `building-emdash-site` → `references/schema-and-seed.md` → Block types.
 
+## Links
+
+Never ask editors to type a URL for content on the site. Use a link field:
+
+```json
+{ "slug": "cta_link", "label": "Button", "type": "json", "widget": "link-field:link",
+  "options": { "collections": ["pages", "landing_pages"], "label": true } }
+```
+
+The widget (local plugin in `plugins/link-field`) stores `{ type: "entry", collection, id, label?, newTab? }` or `{ type: "url", url, label?, newTab? }`. Render it with `resolveLink(value)` from `src/lib/links.ts`, which looks the entry up by id and builds its URL from the collection's `urlPattern`; it returns `null` for missing or unpublished entries, so render nothing then. In seed content, reference a seeded entry with `"id": "$ref:<seed id>"`. Menus link to entries with `{ "type": "page", "collection": "pages", "ref": "<seed id>" }`.
+
+**Limit:** EmDash block (section) fields can't be `json` or use widgets, so link fields only work as top-level fields. Section types that need a link (`media_text`, `cta`) still use `url` fields; EmDash adds a 301 when a slug changes, so they don't break outright.
+
 ## Edit mode (visual editing)
 
 Signed-in editors get the EmDash toolbar on the site; with **Edit mode** on, every element carrying a field's edit attributes is outlined and clickable:
@@ -49,7 +62,7 @@ Signed-in editors get the EmDash toolbar on the site; with **Edit mode** on, eve
 | string, text          | edits the text in place                      |
 | image                 | opens the media picker in place              |
 | portableText          | is already an inline rich-text editor        |
-| blocks, url, others   | opens the entry in the admin at that field   |
+| blocks, json (links), url, others | opens the entry in the admin at that field |
 
 ### Rules
 

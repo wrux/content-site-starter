@@ -5,6 +5,8 @@ import { d1, r2 } from '@emdash-cms/cloudflare';
 import sigmx from '@sigmx/astro';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, fontProviders } from 'astro/config';
+import { linkFieldPlugin } from '@content-site/link-field';
+import seo from '@moorage/plugin-seo';
 import emdash from 'emdash/astro';
 
 /**
@@ -36,6 +38,15 @@ export default defineConfig({
       // Bindings are declared in wrangler.jsonc.
       database: d1({ binding: 'DB', session: 'auto', coalesce: true }),
       storage: r2({ binding: 'MEDIA' }),
+      plugins: [
+        // Link fields: pick a page on this site (stored by id) or a web address.
+        // Local package in plugins/link-field.
+        linkFieldPlugin({ collections: ['landing_pages', 'pages', 'posts'] }),
+        // SEO & Schema Markup (admin → SEO): one linked JSON-LD graph per page,
+        // robots rules, a Google preview panel, SEO checks and redirects.
+        // Runs in-process; with Workers Paid it can move to `sandboxed`.
+        seo,
+      ],
     }),
   ],
   vite: {

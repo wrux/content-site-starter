@@ -82,10 +82,8 @@ export interface LandingPage {
   eyebrow?: string;
   intro?: string;
   hero_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
-  primary_label?: string;
-  primary_url?: string;
-  secondary_label?: string;
-  secondary_url?: string;
+  primary_link?: unknown;
+  secondary_link?: unknown;
   sections?: LandingPageSectionsBlock[];
   createdAt: Date;
   updatedAt: Date;

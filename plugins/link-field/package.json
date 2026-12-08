@@ -1,0 +1,17 @@
+{
+  "name": "@content-site/link-field",
+  "version": "0.1.0",
+  "private": true,
+  "description": "EmDash field widget: link to an entry on this site (stored by id, so renames never break it) or to a web address.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./admin": "./src/admin.tsx",
+    "./types": "./src/types.ts"
+  },
+  "peerDependencies": {
+    "@cloudflare/kumo": "*",
+    "emdash": ">=1.7.0",
+    "react": "^19.0.0"
+  }
+}

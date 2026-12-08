@@ -1,14 +1,16 @@
 ---
 /**
- * Landing page hero. Every visible field carries its `edit` attributes, so in
- * edit mode the headline, eyebrow, intro, image and button labels are edited
- * in place on the page.
+ * Landing page hero. Every visible field carries its `edit` attributes: in
+ * edit mode the headline, eyebrow and intro are edited in place, the image
+ * through the media picker, and the buttons (link fields) open in the admin.
+ * Buttons link to entries by id, resolved here, so renamed pages never break.
  */
 import type { ContentEntry } from 'emdash';
 import { Image } from 'emdash/ui';
 import Button from '~/components/Button.astro';
 import ImagePlaceholder from '~/components/ImagePlaceholder.astro';
 import { isEditing } from '~/lib/edit';
+import { resolveLink } from '~/lib/links';
 import type { LandingPage } from '../../../emdash-env';
 
 export interface Props {
@@ -17,7 +19,14 @@ export interface Props {
 
 const { page } = Astro.props;
 const { title, eyebrow, intro, hero_image: image } = page.data;
-const { primary_label, primary_url, secondary_label, secondary_url } = page.data;
+const [primary, secondary] = await Promise.all([
+  resolveLink(page.data.primary_link),
+  resolveLink(page.data.secondary_link),
+]);
+const buttons = [
+  primary && { link: primary, variant: 'primary' as const, edit: page.edit.primary_link },
+  secondary && { link: secondary, variant: 'secondary' as const, edit: page.edit.secondary_link },
+].filter((b) => !!b);
 // Editors see an empty image slot they can click to choose a hero image.
 const editing = isEditing(page);
 ---
@@ -41,18 +50,19 @@ const editing = isEditing(page);
           {intro}
         </p>
       )}
-      {(primary_label || secondary_label) && (
+      {buttons.length > 0 && (
         <div class="mt-8 flex flex-wrap gap-3">
-          {primary_label && primary_url && (
-            <Button href={primary_url} {...page.edit.primary_label}>
-              {primary_label}
+          {buttons.map(({ link, variant, edit }) => (
+            <Button
+              href={link.href}
+              variant={variant}
+              target={link.newTab ? '_blank' : undefined}
+              rel={link.newTab ? 'noopener noreferrer' : undefined}
+              {...edit}
+            >
+              {link.label}
             </Button>
-          )}
-          {secondary_label && secondary_url && (
-            <Button href={secondary_url} variant="secondary" {...page.edit.secondary_label}>
-              {secondary_label}
-            </Button>
-          )}
+          ))}
         </div>
       )}
     </div>

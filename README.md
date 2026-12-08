@@ -6,6 +6,8 @@ A batteries-included starting point for content websites — blogs, magazines, d
 
 - **A real CMS from minute one.** EmDash gives editors an admin at `/_emdash/admin` with drafts, revisions, scheduling, media, menus, taxonomies, search and SEO panels. Content lives in D1, media in R2.
 - **Edit in place.** Every headline, paragraph, image and rich-text body on the site is wired for EmDash's edit mode: sign in, flip the toggle and click to edit.
+- **Links that never break.** Buttons and menu items link to entries by id through a link-field plugin (in `plugins/link-field`), so renaming a page updates every link to it.
+- **SEO plugin.** [SEO & Schema Markup](https://plugins.emdashcms.com/plugins/@moorage.dev/seo) adds one linked JSON-LD graph per page, robots rules, a Google preview panel, SEO checks and redirect management (admin → SEO).
 - **Landing pages.** A `landing_pages` content type with a hero and composable sections (text, features, image and text, latest posts, questions, call to action). The homepage is one of them.
 - **A designed baseline, not a blank page.** Tailwind utility classes on every element, OKLCH theme tokens with light and dark modes, Portable Text rendered through components you style with classes, and cross-document view transitions — re-skin it by changing a few variables.
 - **Almost no client JavaScript.** Interactivity is [sigmx](https://sigmx.dev) attributes in the markup; the build ships only the plugins you use.
@@ -57,16 +59,17 @@ Point your agent at the repo and describe the site you want. It will read `AGENT
 ```
 .agents/skills/        Agent skills (also linked from .claude/skills)
 seed/seed.json         Schema and demo content for a fresh database
+plugins/link-field/    Local EmDash plugin: the link field widget (npm workspace)
 scripts/setup.mjs      First-run setup and renaming
 src/
   layouts/             BaseLayout (head, SEO, theme) and PageLayout (header, main, footer)
   components/          Button, SiteHeader, SiteFooter, ThemeToggle, PageHeader, PostCard, PostList
   components/landing/  Landing page hero and section components
   components/rich-text Portable Text renderer (RichText) and its block, list and mark components
-  lib/                 site settings and menu, formatting helpers
+  lib/                 site settings and menu, link resolving, edit mode, formatting helpers
   pages/               home, posts, post, pages, category, tag, search, 404, rss.xml, llms.txt, robots.txt
   styles/app.css       Tailwind and the theme (the only CSS file)
-astro.config.mjs       Astro, EmDash, sigmx, Tailwind, fonts
+astro.config.mjs       Astro, EmDash and its plugins, sigmx, Tailwind, fonts
 wrangler.jsonc         Worker and bindings
 ```
 

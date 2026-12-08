@@ -3,6 +3,9 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "plugins/*"
+  ],
   "description": "A content website starter: Astro, EmDash CMS, Tailwind CSS and sigmx on Cloudflare Workers.",
   "scripts": {
     "setup": "node scripts/setup.mjs",
@@ -27,7 +30,9 @@
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",
     "@astrojs/react": "^7.1.9",
+    "@content-site/link-field": "^0.1.0",
     "@emdash-cms/cloudflare": "^1.7.1",
+    "@moorage/plugin-seo": "^0.3.2",
     "@sigmx/astro": "^0.3.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",

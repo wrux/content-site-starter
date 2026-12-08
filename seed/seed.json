@@ -305,24 +305,22 @@
           "type": "image"
         },
         {
-          "slug": "primary_label",
-          "label": "Primary button label",
-          "type": "string"
+          "slug": "primary_link",
+          "label": "Primary button",
+          "type": "json",
+          "widget": "link-field:link",
+          "options": {
+            "labelPlaceholder": "e.g. Get started"
+          }
         },
         {
-          "slug": "primary_url",
-          "label": "Primary button URL",
-          "type": "url"
-        },
-        {
-          "slug": "secondary_label",
-          "label": "Secondary button label",
-          "type": "string"
-        },
-        {
-          "slug": "secondary_url",
-          "label": "Secondary button URL",
-          "type": "url"
+          "slug": "secondary_link",
+          "label": "Secondary button",
+          "type": "json",
+          "widget": "link-field:link",
+          "options": {
+            "labelPlaceholder": "e.g. Get started"
+          }
         },
         {
           "slug": "sections",
@@ -388,9 +386,10 @@
           "url": "/posts"
         },
         {
-          "type": "custom",
-          "label": "About",
-          "url": "/about"
+          "type": "page",
+          "collection": "pages",
+          "ref": "about",
+          "label": "About"
         }
       ]
     }
@@ -971,10 +970,6 @@
           "title": "A content site that’s ready on day one",
           "eyebrow": "Content Site",
           "intro": "Notes, essays and updates, published with EmDash. This homepage is a landing page: sign in and switch on edit mode to change any of it in place.",
-          "primary_label": "Read the latest",
-          "primary_url": "/posts",
-          "secondary_label": "About",
-          "secondary_url": "/about",
           "sections": [
             {
               "_type": "features",
@@ -1118,7 +1113,19 @@
               "button_label": "Open the admin",
               "button_url": "/admin"
             }
-          ]
+          ],
+          "primary_link": {
+            "type": "entry",
+            "collection": "posts",
+            "id": "$ref:post-1",
+            "label": "Read the first post"
+          },
+          "secondary_link": {
+            "type": "entry",
+            "collection": "pages",
+            "id": "$ref:about",
+            "label": "About this site"
+          }
         }
       }
     ]
